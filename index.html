@@ -30,7 +30,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-<title>KIRKEY v5.2</title>
+<title>KIRKEY v5.3</title>
 <style>
   :root{
     --bg:#020b14;
@@ -213,6 +213,7 @@
       <button id="btnBersih" type="button" style="flex:1;font-size:10px;padding:6px 2px">🧹 BERSIHKAN</button>
       <button id="btnSegar" type="button" style="flex:1;font-size:10px;padding:6px 2px">&#x21bb; SEGARKAN</button>
       <button id="btnTidur" type="button" style="flex:1;font-size:10px;padding:6px 2px">💤 TIDUR</button>
+      <button id="btnSirine" type="button" style="flex:1;font-size:10px;padding:6px 2px">🚨 SIRINE</button>
     </div>
     <div class="hint">Katakan apa saja. Contoh: "buka YouTube" · "putar lagu degung" · "navigasi ke alun-alun Bandung" · "ingatkan minum obat 10 menit lagi" · "kirim WA ke 0812... bilang aku telat"</div>
   </div>
@@ -229,7 +230,7 @@
 
 <script>
 "use strict";
-const VERSION = "5.2";
+const VERSION = "5.3";
 const $ = s => document.querySelector(s);
 const logEl = $("#log"), statusEl = $("#status"), reactor = $("#reactor"), wave = $("#wave");
 const IDLE = "TEKAN LINGKARAN UNTUK BICARA";
@@ -315,11 +316,16 @@ const CANDA=[
 /* ---------- pengingat ---------- */
 function getRems(){ try{ return JSON.parse(localStorage.getItem("jarvis_reminders")||"[]"); }catch(e){ return []; } }
 function setRems(r){ try{ localStorage.setItem("jarvis_reminders",JSON.stringify(r)); }catch(e){} }
+function nativeRem(text,at,id){
+  try{ if(NATIVE&&typeof JarvisNative.setReminder==="function") return JarvisNative.setReminder(id,at,text); }catch(e){}
+  return null;
+}
 function scheduleCheck(){
   const now=Date.now(), keep=[];
   getRems().forEach(rm=>{
     if(rm.at<=now){
-      const t="Pengingat: "+rm.text; addLog("jv",t); speak(t);
+      if(rm.native){ if(rm.at>now-86400000) keep.push(rm); return; } // alarm asli HP yang berbunyi
+      const t="Pengingat: "+rm.text; addLog("jv",t); speak(t); alarmShow(rm.text);
       try{ if(window.Notification&&Notification.permission==="granted") new Notification("Kirkey",{body:rm.text}); }catch(e){}
       try{ if(navigator.vibrate) navigator.vibrate([300,150,300]); }catch(e){}
     } else keep.push(rm);
@@ -328,8 +334,46 @@ function scheduleCheck(){
 }
 setInterval(scheduleCheck,5000);
 function addReminder(text,ms){
-  const r=getRems(); r.push({text:text,at:Date.now()+ms}); setRems(r);
+  const at=Date.now()+ms, id=at;
+  const mode=nativeRem(text,at,id);
+  const r=getRems(); r.push({text:text,at:at,id:id,native:!!mode}); setRems(r);
+  return mode;
 }
+/* ---------- riwayat perintah (memori) ---------- */
+function getHist(){ try{ return JSON.parse(localStorage.getItem("jarvis_history")||"[]"); }catch(e){ return []; } }
+function addHist(cmd,reply){
+  try{ const h=getHist(); h.push({t:Date.now(),cmd:String(cmd).slice(0,200),rep:String(reply||"").slice(0,300)});
+    while(h.length>100) h.shift(); localStorage.setItem("jarvis_history",JSON.stringify(h)); }catch(e){}
+}
+/* ---------- mode sirine / alarm ---------- */
+let alarmCtx=null, alarmOsc=null, alarmGain=null, alarmTimer=null, alarmFlash=null;
+function alarmShow(text){
+  try{
+    const ov=document.getElementById("alarmOverlay"); if(!ov) return;
+    document.getElementById("alarmText").textContent=text||"PENGINGAT";
+    ov.style.display="flex";
+    try{
+      if(!alarmCtx) alarmCtx=new (window.AudioContext||window.webkitAudioContext)();
+      if(alarmCtx.state==="suspended") alarmCtx.resume();
+      if(!alarmOsc){
+        alarmOsc=alarmCtx.createOscillator(); alarmGain=alarmCtx.createGain();
+        alarmOsc.type="square"; alarmGain.gain.value=0.18;
+        alarmOsc.connect(alarmGain); alarmGain.connect(alarmCtx.destination);
+        alarmOsc.start(); let hi=false;
+        alarmTimer=setInterval(()=>{ try{ hi=!hi; alarmOsc.frequency.setValueAtTime(hi?880:660,alarmCtx.currentTime); }catch(e){} },400);
+      }
+    }catch(e){}
+    let red=false; clearInterval(alarmFlash);
+    alarmFlash=setInterval(()=>{ red=!red; ov.style.background=red?"rgba(200,0,0,.82)":"rgba(0,40,200,.82)"; },500);
+    addLog("sysline","MODE ALARM AKTIF - ketuk STOP untuk mematikan.");
+  }catch(e){}
+}
+function alarmStop(){
+  clearInterval(alarmFlash); clearInterval(alarmTimer);
+  try{ if(alarmOsc){ alarmOsc.stop(); alarmOsc.disconnect(); alarmOsc=null; } }catch(e){}
+  const ov=document.getElementById("alarmOverlay"); if(ov) ov.style.display="none";
+}
+window.reminderFired=function(text){ try{ addLog("jv","Pengingat: "+text); speak("Pengingat. "+text); alarmShow(text); }catch(e){} };
 function fmtDur(ms){
   const s=Math.round(ms/1000);
   if(s<60) return s+" detik"; if(s<3600) return Math.round(s/60)+" menit";
@@ -664,6 +708,7 @@ async function runAction(a){
       case "read_notes": { const n=getNotes(); return n.length?"Catatan Tuan: "+n.map((x,i)=>(i+1)+". "+x).join(". "):"Belum ada catatan."; }
       case "clear_notes": setNotes([]); return null;
       case "weather": return await cuacaKota((a.city||"").trim()||null);
+      case "siren": alarmShow(a.text||"SIRINE"); return null;
       case "stop": try{ if(NATIVE) JarvisNative.stopSpeak(); speechSynthesis.cancel(); if(curAudio) curAudio.pause(); }catch(e){} return null;
     }
   }catch(e){ return "Maaf, perintah itu gagal dijalankan."; }
@@ -693,7 +738,7 @@ function clockTarget(s){
 }
 function cleanReminderText(s){
   return s.replace(/^(tolong|please|coba|dong|ya|jarvis)\s+/,"")
-    .replace(/\b(ingatkan|ingetin|ingetkan|ingatin|pengingat|buat pengingat|set pengingat|bangunkan|bangunin)\b/,"")
+    .replace(/\b(ingatkan|ingetin|ingetkan|ingatin|pengingat|buat pengingat|set pengingat|bangunkan|bangunin|biarkan)\b/,"")
     .replace(/\b(saya|aku|abdi|urang|untuk|buat|supaya|agar|bahwa|kalau|nanti|ya|dong|tolong)\b/g," ")
     .replace(/\b(dalam|dina|setelah)?\s*\d+(?:[.,]\d+)?\s*(detik|menit|jam)(\s*(lagi|deui))?/g," ")
     .replace(/\b(setengah jam|sejam|semenit)(\s*(lagi|deui))?/g," ")
@@ -723,6 +768,48 @@ function parseLocal(raw){
   if(/terima kasih|hatur nuhun|makasih|nuhun/.test(c)) return {say:"Sama-sama, Tuan. Dengan senang hati."};
   if(/versi|version/.test(c)&&/jarvis|kamu|sistem|berapa|apa/.test(c)) return {say:"Saya Kirkey versi "+VERSION+"."};
 
+  // sirine / mode alarm manual
+  if(/\b(sirine|sirene)\b|tes alarm|bunyikan alarm|mode alarm|alarm manual/.test(c)) return {say:"Mode alarm aktif, Tuan. Ketuk STOP untuk mematikan.",actions:[{type:"siren"}]};
+  // riwayat / memori
+  if(/hapus (semua )?riwayat|bersihkan riwayat/.test(c)){ try{ localStorage.removeItem("jarvis_history"); }catch(e){} return {say:"Riwayat perintah sudah saya hapus."}; }
+  if(/^(riwayat|history|histori)\b|riwayat perintah|perintah apa saja yang (sudah|pernah)/.test(c)){
+    const h=getHist();
+    if(!h.length) return {say:"Belum ada riwayat perintah yang tersimpan, Tuan."};
+    return {say:"Ada "+h.length+" perintah di memori saya. Lima terakhir: "+h.slice(-5).reverse().map((x,i)=>(i+1)+". "+x.cmd).join(". ")+"."};
+  }
+  // daftar / batalkan pengingat (harus sebelum aturan membuat pengingat)
+  if(/(daftar|list|lihat)\s+(pengingat|reminder|alarm)|pengingat\s+(apa|saya|aku)\b|^(pengingat|reminder)$/.test(c)){
+    let items=[];
+    try{ if(NATIVE&&typeof JarvisNative.listReminders==="function") items=JSON.parse(JarvisNative.listReminders()||"[]"); }catch(e){}
+    if(!items.length) items=getRems();
+    items=items.filter(x=>x.at>Date.now()-60000).sort((a,b)=>a.at-b.at);
+    if(!items.length) return {say:"Tidak ada pengingat aktif, Tuan."};
+    const fm=x=>{ const d=new Date(x.at); return d.getHours()+"."+String(d.getMinutes()).padStart(2,"0"); };
+    return {say:"Ada "+items.length+" pengingat: "+items.map((x,i)=>(i+1)+". "+x.text+", jam "+fm(x)).join(". ")+"."};
+  }
+  if(/(batalkan|batalin|hapus|matikan)\s+(semua\s+)?(pengingat|reminder|alarm)/.test(c)){
+    let items=[];
+    try{ if(NATIVE&&typeof JarvisNative.listReminders==="function") items=JSON.parse(JarvisNative.listReminders()||"[]"); }catch(e){}
+    const local=getRems();
+    if(!items.length) items=local;
+    items=items.filter(x=>x.at>Date.now()-60000).sort((a,b)=>a.at-b.at);
+    if(!items.length) return {say:"Tidak ada pengingat yang bisa dibatalkan, Tuan."};
+    const num=(c.match(/nomor\s+(\d+)/)||[])[1];
+    let targets=items;
+    if(num){ const i=+num-1; if(i<0||i>=items.length) return {say:"Pengingat nomor "+num+" tidak ada, Tuan. Ada "+items.length+" pengingat."}; targets=[items[i]]; }
+    else if(!/semua/.test(c)&&items.length>1) return {say:"Ada "+items.length+" pengingat, Tuan. Bilang misalnya: batalkan pengingat nomor 1, atau batalkan semua pengingat."};
+    targets.forEach(t=>{ try{ if(NATIVE&&typeof JarvisNative.cancelReminder==="function") JarvisNative.cancelReminder(t.id||t.at); }catch(e){} });
+    setRems(local.filter(x=>!targets.some(t=>(t.id||t.at)===(x.id||x.at))));
+    return {say:"Baik, "+targets.length+" pengingat saya batalkan."};
+  }
+  // "biarkan aku nanti jam 12.36 buat kerja" = pengingat
+  if(/\bbiarkan\s+(aku|saya|urang|abdi)\b/.test(c)){
+    let sec=durasi(c); if(!sec) sec=clockTarget(c);
+    if(sec){
+      const t=cleanReminderText(c)||"waktunya";
+      return {say:"Baik, saya ingatkan "+t+" "+(durasi(c)?fmtDur(sec*1000)+" lagi":"pada jam "+(c.match(/(?:jam|pukul)\s+(\d{1,2}(?:[.:]\d{2})?)/)||[])[1])+".",actions:[{type:"reminder",text:t,seconds:sec}],notif:true};
+    }
+  }
   // pengingat / timer / alarm
   if(/\b(ingatkan|ingetin|ingetkan|ingatin|pengingat|bangunkan|bangunin)\b/.test(c)){
     let sec=durasi(c); if(!sec) sec=clockTarget(c);
@@ -1030,7 +1117,7 @@ async function handleLocal(text,loc){
   if(loc.actions){ outs=await execPlan(loc); }
   if(loc.readNotes||loc.speakResult){ say=outs.join(" ")||say; }
   else if(outs.length && !say) say=outs.join(" ");
-  if(say){ addLog("jv",say); speak(say); }
+  if(say){ addLog("jv",say); speak(say); addHist(text,say); }
 }
 async function handleAI(text){
   setStatus("KIRKEY BERPIKIR…");
@@ -1040,7 +1127,7 @@ async function handleAI(text){
     const outs=await execPlan(plan);
     let say=[plan.say].concat(outs).filter(Boolean).join(" ")||"Baik, Tuan.";
     dots.textContent=say; logEl.scrollTop=logEl.scrollHeight;
-    speak(say); if(!reactor.classList.contains("speaking")) setStatus(IDLE);
+    speak(say); addHist(text,say); if(!reactor.classList.contains("speaking")) setStatus(IDLE);
   }catch(e){
     const err="Koneksi ke otak saya sedang tersendat, Tuan. Saya carikan jawabannya di Google dulu.";
     dots.textContent=err; speak(err); setStatus(IDLE);
@@ -1066,6 +1153,18 @@ window.addEventListener("load",()=>{
   }
   if(!SR&&!NATIVE) addLog("sysline","Catatan: browser ini tidak mendukung input suara, pakai kolom ketik.");
 });
+
+if(location.hash.indexOf("selftest")>=0){ try{
+  const out=[];
+  const r1=parseLocal("ingatkan minum obat 10 menit lagi"); out.push("A:"+(r1&&r1.actions?r1.actions[0].type+"~"+r1.actions[0].seconds+"~"+r1.actions[0].text:"-"));
+  const r2=parseLocal("biarkan aku nanti jam 12.36 buat kerja"); out.push("B:"+(r2&&r2.actions?r2.actions[0].type+"~"+r2.actions[0].text+"~"+r2.say:"-"));
+  const r3=parseLocal("daftar pengingat"); out.push("C:"+r3.say);
+  const r4=parseLocal("batalkan pengingat nomor 2"); out.push("D:"+r4.say);
+  const r5=parseLocal("tes sirine"); out.push("E:"+(r5&&r5.actions?r5.actions[0].type:"-"));
+  const r6=parseLocal("riwayat"); out.push("F:"+r6.say);
+  const r7=parseLocal("alarm 5 menit"); out.push("G:"+(r7&&r7.actions?r7.actions[0].type+"~"+r7.actions[0].seconds:"-"));
+  document.title=out.join(" | ");
+}catch(e){ document.title="ERR "+e; } }
 
 </script>
 <script>
@@ -1096,6 +1195,9 @@ try{
   document.getElementById("btnBersih").onclick=doBersih;
   document.getElementById("btnSegar").onclick=doSegar;
   document.getElementById("btnTidur").onclick=doTidur;
+  const bs=document.getElementById("btnSirine"); if(bs) bs.onclick=()=>alarmShow("SIRINE MANUAL");
+  const as=document.getElementById("alarmStopBtn"); if(as) as.onclick=alarmStop;
+  if(/alarm/.test(location.hash||"")) setTimeout(()=>alarmShow("PENGINGAT"),800);
 }catch(e){}
 
 navigator.serviceWorker.register("sw.js").then(r=>{ try{ r.update(); }catch(e){} }).catch(()=>{});
@@ -1106,5 +1208,12 @@ navigator.serviceWorker.register("sw.js").then(r=>{ try{ r.update(); }catch(e){}
   });
 }
 </script>
+
+<div id="alarmOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(200,0,0,.82);flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px">
+  <div style="font-size:44px">&#128680;</div>
+  <div id="alarmText" style="font-size:18px;font-weight:bold;color:#fff;max-width:90%">PENGINGAT</div>
+  <button id="alarmStopBtn" type="button" style="font-size:22px;padding:16px 44px;border-radius:12px;border:3px solid #fff;background:#000;color:#fff;font-weight:bold;cursor:pointer">STOP</button>
+  <div style="font-size:10px;color:#ffe;max-width:330px">Perhatian: layar berkedip merah/biru perlahan. Penderita epilepsi fotosensitif sebaiknya tidak menatap layar, langsung ketuk STOP.</div>
+</div>
 </body>
 </html>
