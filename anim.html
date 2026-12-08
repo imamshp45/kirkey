@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>KIRKEY ANIM v1.0</title>
+<style>
+  :root{ --bg:#14041f; --panel:#241035; --line:#4a2566; --pnk:#ff5fd0; --amb:#ffc857; --txt:#ffe9fb; --dim:#b98fd4; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:system-ui,Roboto,sans-serif;min-height:100vh;padding:10px}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  h1{font-size:19px;letter-spacing:2px;color:var(--pnk);text-shadow:0 0 12px #ff5fd055}
+  .ver{font-size:11px;color:var(--dim)}
+  #cvwrap{background:#fff;border:2px solid var(--line);border-radius:12px;overflow:hidden;line-height:0;touch-action:none}
+  canvas#cv{width:100%;display:block}
+  .row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+  button{background:var(--panel);border:1px solid var(--line);color:var(--txt);border-radius:10px;padding:11px 12px;font-size:15px;font-weight:600;cursor:pointer;min-height:46px}
+  button:active{transform:scale(.96)}
+  button.on{background:linear-gradient(180deg,#6a1b9a,#4a0f6e);border-color:var(--pnk);color:#fff}
+  button.primary{background:linear-gradient(180deg,#a02080,#6a1b5e);border-color:var(--pnk);color:#fff}
+  #colors{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;align-items:center}
+  .sw{width:34px;height:34px;border-radius:50%;border:2px solid #0008;cursor:pointer;padding:0;min-height:0}
+  .sw.on{border-color:#fff;box-shadow:0 0 8px #fff}
+  #pick{width:40px;height:36px;border:none;background:none;padding:0}
+  .srow{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--dim)}
+  input[type=range]{flex:1;accent-color:var(--pnk)}
+  select{background:var(--panel);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:14px}
+  #status{font-size:13px;color:var(--amb);min-height:18px;margin:8px 2px 2px}
+  #strip{display:flex;gap:6px;overflow-x:auto;margin-top:8px;padding:4px 2px;background:#0d0216;border:1px solid var(--line);border-radius:10px;min-height:74px;align-items:center}
+  .th{border:2px solid var(--line);border-radius:6px;background:#fff;line-height:0;cursor:pointer;flex:0 0 auto}
+  .th.on{border-color:var(--pnk);box-shadow:0 0 8px #ff5fd088}
+  .th canvas{width:56px;height:56px}
+  .lbl{font-size:12px;color:var(--dim);margin-top:10px}
+  #proj{display:none;position:fixed;inset:0;background:#000c;z-index:9;padding:24px}
+  #proj .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;max-height:80vh;overflow-y:auto}
+  .pitem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 6px;border-bottom:1px solid var(--line);font-size:14px}
+  .pitem button{min-height:38px;padding:8px 10px;font-size:13px}
+  .note{margin-top:12px;font-size:12px;color:var(--dim);line-height:1.5;border-top:1px dashed var(--line);padding-top:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>KIRKEY ANIM</h1>
+  <span class="ver">v1.0 · animasi gambar-gambar</span>
+</header>
+
+<div id="cvwrap"><canvas id="cv" width="512" height="512"></canvas></div>
+
+<div class="row">
+  <button id="bBrush" class="on" style="flex:1">✏️ Kuas</button>
+  <button id="bErase" style="flex:1">🧽 Hapus</button>
+  <button id="bStamp" style="flex:1">⭐ Stiker</button>
+  <button id="bUndo" style="flex:1">↩️ Undo</button>
+  <button id="bOnion" class="on" style="flex:1">🧅 Bayangan</button>
+</div>
+
+<div id="colors"></div>
+<div class="srow">Ukuran kuas <input id="size" type="range" min="2" max="60" value="10"> <span id="sizev">10</span></div>
+
+<div class="lbl">Bingkai (ketuk untuk memilih):</div>
+<div id="strip"></div>
+<div class="row">
+  <button id="bAdd" style="flex:1">＋ Tambah</button>
+  <button id="bDup" style="flex:1">⧉ Duplikat</button>
+  <button id="bDel" style="flex:1">🗑 Hapus</button>
+</div>
+
+<div class="row">
+  <button id="bPlay" class="primary" style="flex:2">▶ Putar</button>
+  <select id="fps" style="flex:1">
+    <option value="4">4 fps</option>
+    <option value="6" selected>6 fps</option>
+    <option value="8">8 fps</option>
+    <option value="12">12 fps</option>
+  </select>
+</div>
+
+<div class="row">
+  <input id="pname" type="text" placeholder="nama proyek" style="flex:2;background:#0d0216;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:10px;font-size:14px;outline:none">
+  <button id="bSave" style="flex:1">💾 Simpan</button>
+  <button id="bOpen" style="flex:1">📂 Buka</button>
+</div>
+
+<div class="row">
+  <button id="bGif" class="primary" style="flex:1">🎞 Ekspor GIF</button>
+  <button id="bWebm" style="flex:1">🎬 Ekspor WebM</button>
+</div>
+
+<div id="status"></div>
+
+<div id="proj">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <b>Proyek tersimpan</b>
+      <button id="bCloseProj">✖ Tutup</button>
+    </div>
+    <div id="plist"></div>
+  </div>
+</div>
+
+<div class="note">
+  Gambar frame demi frame, lalu Putar untuk melihat animasinya. 🧅 Bayangan menampilkan frame sebelumnya samar-samar.
+  Ekspor GIF menyimpan animasi ke galeri (folder Pictures/KirkeyAnim). WebM disimpan ke video (Movies/KirkeyAnim) bila didukung HP-mu; kalau tidak, pakai GIF saja.
+  <br><span id="appver">Aplikasi: …</span>
+</div>
+
+<script src="gif.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const hasBridge=()=>!!window.KirkeyAnim;
+const W=512,H=512;
+const cv=$('cv'), ctx=cv.getContext('2d');
+
+let frames=[{strokes:[]}];
+let cur=0, tool='brush', color='#e83e8c', size=10, onion=true;
+let stamps=['star','heart','circle','arrow'], stampIdx=0;
+let curStroke=null, playing=false, playIdx=0, playTimer=null;
+
+const COLORS=['#e83e8c','#ff5722','#ffc107','#4caf50','#03a9f4','#1a73e8','#9c27b0','#000000','#795548','#ffffff','#8bc34a','#607d8b'];
+(function(){
+  COLORS.forEach(c=>{
+    const b=document.createElement('button');
+    b.className='sw'+(c===color?' on':''); b.style.background=c; b.dataset.c=c;
+    b.onclick=()=>{ color=c; document.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x.dataset.c===c)); };
+    $('colors').appendChild(b);
+  });
+  const pk=document.createElement('input'); pk.type='color'; pk.id='pick'; pk.value='#e83e8c';
+  pk.oninput=()=>{ color=pk.value; document.querySelectorAll('.sw').forEach(x=>x.classList.remove('on')); };
+  $('colors').appendChild(pk);
+})();
+
+function setStatus(t){ $('status').textContent=t; }
+
+function drawStroke(c2, s, sc){
+  c2.lineCap='round'; c2.lineJoin='round';
+  if(s.stamp){ drawStamp(c2,s,sc); return; }
+  c2.strokeStyle = s.erase ? '#ffffff' : s.color;
+  c2.lineWidth = Math.max(1, s.size*sc);
+  c2.beginPath();
+  const pts=s.points;
+  c2.moveTo(pts[0][0]*sc, pts[0][1]*sc);
+  if(pts.length===1) c2.lineTo(pts[0][0]*sc+0.01, pts[0][1]*sc+0.01);
+  for(let i=1;i<pts.length;i++) c2.lineTo(pts[i][0]*sc, pts[i][1]*sc);
+  c2.stroke();
+}
+
+function drawStamp(c2, s, sc){
+  const x=s.x*sc, y=s.y*sc, r=s.size*sc;
+  c2.fillStyle=s.color; c2.strokeStyle=s.color;
+  c2.beginPath();
+  if(s.stamp==='circle'){ c2.arc(x,y,r,0,Math.PI*2); c2.fill(); }
+  else if(s.stamp==='star'){
+    for(let i=0;i<10;i++){
+      const a=-Math.PI/2+i*Math.PI/5, rr=(i%2===0)?r:r*0.45;
+      const px=x+Math.cos(a)*rr, py=y+Math.sin(a)*rr;
+      i===0?c2.moveTo(px,py):c2.lineTo(px,py);
+    }
+    c2.closePath(); c2.fill();
+  }
+  else if(s.stamp==='heart'){
+    c2.moveTo(x,y+r*0.9);
+    c2.bezierCurveTo(x-r*1.3,y, x-r*0.6,y-r*0.9, x,y-r*0.25);
+    c2.bezierCurveTo(x+r*0.6,y-r*0.9, x+r*1.3,y, x,y+r*0.9);
+    c2.fill();
+  }
+  else { // arrow
+    c2.lineWidth=Math.max(2,r*0.35); c2.lineCap='round';
+    c2.moveTo(x-r,y); c2.lineTo(x+r,y); c2.stroke();
+    c2.beginPath();
+    c2.moveTo(x+r,y); c2.lineTo(x+r*0.4,y-r*0.6); c2.lineTo(x+r*0.4,y+r*0.6);
+    c2.closePath(); c2.fill();
+  }
+}
+
+function drawFrame(c2, idx, sc){
+  c2.fillStyle='#ffffff'; c2.fillRect(0,0,W*sc,H*sc);
+  frames[idx].strokes.forEach(s=>drawStroke(c2,s,sc));
+}
+
+function render(){
+  if(playing){ drawFrame(ctx,playIdx,1); return; }
+  ctx.fillStyle='#ffffff'; ctx.fillRect(0,0,W,H);
+  if(onion && cur>0){ ctx.save(); ctx.globalAlpha=0.28; frames[cur-1].strokes.forEach(s=>drawStroke(ctx,s,1)); ctx.restore(); }
+  frames[cur].strokes.forEach(s=>drawStroke(ctx,s,1));
+}
+
+let thTimer=null;
+function thumbs(){
+  const st=$('strip'); st.innerHTML='';
+  frames.forEach((f,i)=>{
+    const d=document.createElement('div'); d.className='th'+(i===cur?' on':'');
+    const c=document.createElement('canvas'); c.width=64; c.height=64;
+    drawFrame(c.getContext('2d'), i, 64/W);
+    d.appendChild(c);
+    d.onclick=()=>{ stopPlay(); cur=i; render(); thumbs(); };
+    st.appendChild(d);
+  });
+}
+function thumbsSoon(){ clearTimeout(thTimer); thTimer=setTimeout(thumbs,150); }
+
+function pos(e){
+  const r=cv.getBoundingClientRect();
+  let x=(e.clientX-r.left)*W/r.width, y=(e.clientY-r.top)*H/r.height;
+  x=Math.max(0,Math.min(W,x)); y=Math.max(0,Math.min(H,y));
+  return {x,y};
+}
+
+cv.addEventListener('pointerdown', e=>{
+  e.preventDefault();
+  if(playing) return;
+  cv.setPointerCapture(e.pointerId);
+  const p=pos(e);
+  if(tool==='stamp'){
+    frames[cur].strokes.push({stamp:stamps[stampIdx], x:p.x, y:p.y, size:size*3+14, color});
+    render(); thumbsSoon(); return;
+  }
+  curStroke={color, size, erase:tool==='erase', points:[[p.x,p.y]]};
+  frames[cur].strokes.push(curStroke);
+  render();
+});
+cv.addEventListener('pointermove', e=>{
+  if(!curStroke || playing) return;
+  e.preventDefault();
+  const p=pos(e);
+  curStroke.points.push([p.x,p.y]);
+  render();
+});
+function endStroke(){ if(curStroke){ curStroke=null; thumbsSoon(); } }
+cv.addEventListener('pointerup', endStroke);
+cv.addEventListener('pointercancel', endStroke);
+
+function setTool(t){
+  tool=t;
+  $('bBrush').classList.toggle('on', t==='brush');
+  $('bErase').classList.toggle('on', t==='erase');
+  $('bStamp').classList.toggle('on', t==='stamp');
+  if(t==='stamp') setStatus('Stiker: '+stamps[stampIdx]+' — ketuk lagi untuk ganti bentuk, lalu ketuk kanvas');
+}
+$('bBrush').onclick=()=>setTool('brush');
+$('bErase').onclick=()=>setTool('erase');
+$('bStamp').onclick=()=>{ if(tool==='stamp'){ stampIdx=(stampIdx+1)%stamps.length; } setTool('stamp'); };
+$('bUndo').onclick=()=>{ frames[cur].strokes.pop(); render(); thumbsSoon(); };
+$('bOnion').onclick=()=>{ onion=!onion; $('bOnion').classList.toggle('on',onion); render(); };
+$('size').oninput=()=>{ size=+$('size').value; $('sizev').textContent=size; };
+
+$('bAdd').onclick=()=>{ stopPlay(); frames.splice(cur+1,0,{strokes:[]}); cur++; render(); thumbs(); };
+$('bDup').onclick=()=>{ stopPlay(); frames.splice(cur+1,0,{strokes:JSON.parse(JSON.stringify(frames[cur].strokes))}); cur++; render(); thumbs(); };
+$('bDel').onclick=()=>{
+  stopPlay();
+  if(frames.length<=1){ frames[0].strokes=[]; }
+  else { frames.splice(cur,1); cur=Math.min(cur,frames.length-1); }
+  render(); thumbs();
+};
+
+function stopPlay(){
+  if(playTimer){ clearInterval(playTimer); playTimer=null; }
+  playing=false; $('bPlay').textContent='▶ Putar';
+  render();
+}
+$('bPlay').onclick=()=>{
+  if(playing){ stopPlay(); return; }
+  playing=true; playIdx=0; $('bPlay').textContent='⏹ Stop';
+  const fps=+$('fps').value;
+  playTimer=setInterval(()=>{ playIdx=(playIdx+1)%frames.length; render(); },1000/fps);
+};
+$('fps').onchange=()=>{ if(playing){ stopPlay(); $('bPlay').click(); } };
+
+// ---------- proyek ----------
+function projName(){
+  let n=($('pname').value||'').trim().replace(/[^\w \-]/g,' ').trim();
+  return n || 'animasi-1';
+}
+$('bSave').onclick=()=>{
+  const json=JSON.stringify({v:1,fps:+$('fps').value,frames});
+  if(hasBridge()){ setStatus(KirkeyAnim.saveProject(projName(),json)); }
+  else { try{ localStorage.setItem('kanim:'+projName(),json); setStatus('Proyek "'+projName()+'" tersimpan (browser).'); }catch(e){ setStatus('Gagal menyimpan: '+e.message); } }
+};
+$('bOpen').onclick=()=>{
+  let list=[];
+  if(hasBridge()){ try{ list=JSON.parse(KirkeyAnim.listProjects()); }catch(e){} }
+  else { for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k.startsWith('kanim:')) list.push({name:k.slice(6)}); } }
+  const pl=$('plist'); pl.innerHTML='';
+  if(!list.length){ pl.innerHTML='<div style="padding:12px;color:var(--dim)">Belum ada proyek tersimpan.</div>'; }
+  list.forEach(p=>{
+    const d=document.createElement('div'); d.className='pitem';
+    const nm=document.createElement('span'); nm.textContent=p.name; d.appendChild(nm);
+    const bx=document.createElement('div'); bx.style.display='flex'; bx.style.gap='6px';
+    const bo=document.createElement('button'); bo.textContent='Buka';
+    bo.onclick=()=>loadProj(p.name);
+    const bd=document.createElement('button'); bd.textContent='🗑';
+    bd.onclick=()=>{ if(hasBridge()) KirkeyAnim.deleteProject(p.name); else localStorage.removeItem('kanim:'+p.name); $('bOpen').click(); };
+    bx.appendChild(bo); bx.appendChild(bd); d.appendChild(bx);
+    pl.appendChild(d);
+  });
+  $('proj').style.display='block';
+};
+$('bCloseProj').onclick=()=>{ $('proj').style.display='none'; };
+function loadProj(name){
+  try{
+    const json = hasBridge() ? KirkeyAnim.loadProject(name) : localStorage.getItem('kanim:'+name);
+    if(!json){ setStatus('Proyek tidak ditemukan.'); return; }
+    const d=JSON.parse(json);
+    if(!d.frames || !d.frames.length) throw new Error('kosong');
+    frames=d.frames; cur=0; $('fps').value=d.fps||6; $('pname').value=name;
+    stopPlay(); render(); thumbs();
+    $('proj').style.display='none';
+    setStatus('Proyek "'+name+'" dibuka.');
+  }catch(e){ setStatus('Gagal membuka: '+e.message); }
+}
+
+// ---------- ekspor ----------
+function b64FromBytes(bytes){
+  let s=''; const CH=32768;
+  for(let i=0;i<bytes.length;i+=CH) s+=String.fromCharCode.apply(null, bytes.subarray(i,i+CH));
+  return btoa(s);
+}
+function saveOrDownload(kind, name, b64, mime){
+  if(hasBridge()){
+    const res=KirkeyAnim.saveFile(kind,name,b64);
+    if(res && res.startsWith('ok')) setStatus('Tersimpan: '+name+' ('+(kind==='video'?'Movies':'Pictures')+'/KirkeyAnim)');
+    else setStatus('Gagal menyimpan: '+(res||'?'));
+  } else {
+    const a=document.createElement('a'); a.href='data:'+mime+';base64,'+b64; a.download=name; a.click();
+    setStatus('Terunduh: '+name);
+  }
+}
+$('bGif').onclick=()=>{
+  stopPlay();
+  setStatus('Membuat GIF…');
+  setTimeout(()=>{
+    try{
+      const oc=document.createElement('canvas'); oc.width=W; oc.height=H;
+      const octx=oc.getContext('2d');
+      const fr=[];
+      for(let i=0;i<frames.length;i++){ drawFrame(octx,i,1); fr.push(octx.getImageData(0,0,W,H).data); }
+      const delay=Math.max(2,Math.round(100/(+$('fps').value)));
+      const gif=window.GIF.encodeGif(fr,W,H,delay);
+      saveOrDownload('image','animasi-'+Date.now()+'.gif', b64FromBytes(gif), 'image/gif');
+    }catch(e){ setStatus('Gagal membuat GIF: '+e.message); }
+  },60);
+};
+$('bWebm').onclick=()=>{
+  stopPlay();
+  if(!('MediaRecorder' in window) || !HTMLCanvasElement.prototype.captureStream){
+    setStatus('Ekspor WebM tidak didukung WebView HP ini — pakai Ekspor GIF saja.');
+    return;
+  }
+  const types=['video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'];
+  const mt=types.find(t=>{ try{ return MediaRecorder.isTypeSupported(t); }catch(e){ return false; } });
+  if(!mt){ setStatus('Ekspor WebM tidak didukung WebView HP ini — pakai Ekspor GIF saja.'); return; }
+  setStatus('Merekam WebM…');
+  try{
+    const oc=document.createElement('canvas'); oc.width=W; oc.height=H;
+    const octx=oc.getContext('2d');
+    const fps=+$('fps').value;
+    const stream=oc.captureStream(fps);
+    const rec=new MediaRecorder(stream,{mimeType:mt});
+    const chunks=[];
+    rec.ondataavailable=e=>{ if(e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop=()=>{
+      const blob=new Blob(chunks,{type:'video/webm'});
+      const rd=new FileReader();
+      rd.onload=()=>{ saveOrDownload('video','animasi-'+Date.now()+'.webm', String(rd.result).split(',')[1], 'video/webm'); };
+      rd.readAsDataURL(blob);
+    };
+    rec.start();
+    let i=0;
+    drawFrame(octx,0,1);
+    const iv=setInterval(()=>{
+      i++;
+      if(i>=frames.length){ clearInterval(iv); setTimeout(()=>{ try{rec.stop();}catch(e){} },150); return; }
+      drawFrame(octx,i,1);
+    },1000/fps);
+  }catch(e){ setStatus('Gagal merekam WebM: '+e.message); }
+};
+
+// ---------- selftest ----------
+window.__selftest=function(){
+  const out=[];
+  try{
+    frames=[{strokes:[]}]; cur=0;
+    frames[0].strokes.push({color:'#ff0000',size:10,erase:false,points:[[10,10],[100,100]]});
+    frames.push({strokes:[{stamp:'star',x:200,y:200,size:30,color:'#0000ff'}]});
+    render(); thumbs();
+    out.push('render-ok');
+    const oc=document.createElement('canvas'); oc.width=W; oc.height=H;
+    const octx=oc.getContext('2d');
+    const fr=[];
+    for(let i=0;i<frames.length;i++){ drawFrame(octx,i,1); fr.push(octx.getImageData(0,0,W,H).data); }
+    const gif=window.GIF.encodeGif(fr,W,H,50);
+    out.push('gif-'+gif.length);
+    out.push('gifhead-'+(gif[0]===71&&gif[1]===73&&gif[2]===70?'ok':'BAD'));
+    out.push('webm-'+((('MediaRecorder' in window)&&HTMLCanvasElement.prototype.captureStream)?'yes':'no'));
+    out.push('bridge-'+(hasBridge()?'yes':'no'));
+  }catch(e){ out.push('ERR:'+e.message); }
+  return out.join(' ');
+};
+
+if(hasBridge()){ try{ $('appver').textContent='Aplikasi: v'+KirkeyAnim.getVersion(); }catch(e){} }
+else $('appver').textContent='Mode pratinjau browser (tanpa aplikasi).';
+render(); thumbs();
+</script>
+</body>
+</html>
