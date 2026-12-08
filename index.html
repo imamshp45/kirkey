@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=0d36446d-5ca5-4808-9d50-5b374951ed61
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=0d36446d-5ca5-4808-9d50-5b374951ed61
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=0d36446d-5ca5-4808-9d50-5b374951ed61
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=0d36446d-5ca5-4808-9d50-5b374951ed61
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=0d36446d-5ca5-4808-9d50-5b374951ed61
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=0d36446d-5ca5-4808-9d50-5b374951ed61
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#020b14">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<title>KIRKEY v5.1</title>
+<style>
+  :root{
+    --bg:#020b14;
+    --grn:#3fd9ff;
+    --grn-dim:#1d7fa8;
+    --grn-bright:#a5ecff;
+    --amber:#ffd166;
+    --red:#ff5c6e;
+    --panel:rgba(8,32,50,.55);
+    --line:rgba(63,217,255,.35);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    background:var(--bg);
+    background-image:radial-gradient(ellipse at 50% 30%, #0a3350 0%, #020b14 60%, #01070d 100%),linear-gradient(rgba(63,217,255,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(63,217,255,.035) 1px,transparent 1px);
+    background-size:100% 100%,44px 44px,44px 44px;
+    color:var(--grn);
+    font-family:"Rajdhani","Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    overflow:hidden;
+    display:flex;flex-direction:column;
+    user-select:none;-webkit-user-select:none;
+  }
+  /* subtle scanlines */
+  body::after{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:50;
+    background:repeating-linear-gradient(0deg,rgba(63,217,255,.025) 0 1px,transparent 1px 3px);
+  }
+  /* HUD corner brackets */
+  body::before{
+    content:"";position:fixed;inset:10px;pointer-events:none;z-index:51;
+    background:
+      linear-gradient(var(--grn),var(--grn)) left top/18px 2px,
+      linear-gradient(var(--grn),var(--grn)) left top/2px 18px,
+      linear-gradient(var(--grn),var(--grn)) right top/18px 2px,
+      linear-gradient(var(--grn),var(--grn)) right top/2px 18px,
+      linear-gradient(var(--grn),var(--grn)) left bottom/18px 2px,
+      linear-gradient(var(--grn),var(--grn)) left bottom/2px 18px,
+      linear-gradient(var(--grn),var(--grn)) right bottom/18px 2px,
+      linear-gradient(var(--grn),var(--grn)) right bottom/2px 18px;
+    background-repeat:no-repeat;opacity:.45;
+  }
+  header{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:10px 14px;border-bottom:1px solid var(--line);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    letter-spacing:.15em;
+  }
+  header .brand{font-size:15px;color:var(--grn-bright);text-shadow:0 0 8px rgba(63,217,255,.6)}
+  header .brand::before{content:"[ ";color:var(--grn-dim)}
+  header .brand::after{content:" ]";color:var(--grn-dim)}
+  header .sys{font-size:10px;color:var(--grn-dim);text-align:right;line-height:1.5}
+  header .sys b{color:var(--grn)}
+
+  main{flex:1;display:flex;min-height:0}
+  .side{
+    display:none;width:230px;flex-direction:column;gap:12px;padding:16px;
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px;
+  }
+  .side .panel{
+    border:1px solid var(--line);background:var(--panel);padding:10px 12px;
+    clip-path:polygon(0 0,calc(100% - 12px) 0,100% 12px,100% 100%,12px 100%,0 calc(100% - 12px));
+  }
+  .side .panel h3{font-size:10px;color:var(--grn-dim);letter-spacing:.2em;margin-bottom:6px}
+  .side .panel .val{color:var(--grn-bright);font-size:14px}
+  @media(min-width:900px){ .side{display:flex} }
+
+  .stage{flex:1;display:flex;flex-direction:column;align-items:center;min-width:0;padding:8px 12px 12px}
+
+  /* ---- Reactor ---- */
+  .reactor{position:relative;width:min(62vw,300px);aspect-ratio:1;margin:6px auto;flex:none}
+  .reactor::before{content:"";position:absolute;inset:-8%;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(63,217,255,.22) 0%,transparent 62%)}
+  .reactor button{
+    position:absolute;inset:0;width:100%;height:100%;background:none;border:none;cursor:pointer;
+    color:inherit;font:inherit;border-radius:50%;
+  }
+  .ring{position:absolute;inset:0;border-radius:50%;pointer-events:none}
+  .ring.r1{border:2px solid var(--line)}
+  .ring.r2{inset:6%;border:1px dashed rgba(63,217,255,.5);animation:spin 24s linear infinite}
+  .ring.r3{inset:13%;border:2px solid transparent;border-top-color:var(--grn);border-right-color:var(--grn);animation:spin 6s linear infinite}
+  .ring.r4{inset:21%;border:1px solid transparent;border-bottom-color:var(--grn-dim);border-left-color:var(--grn-dim);animation:spinr 9s linear infinite}
+  .ring.ticks{inset:3%;
+    background:repeating-conic-gradient(from 0deg,var(--grn) 0deg 1.2deg,transparent 1.2deg 9deg);
+    -webkit-mask:radial-gradient(circle,transparent 62%,#000 63%,#000 70%,transparent 71%);
+            mask:radial-gradient(circle,transparent 62%,#000 63%,#000 70%,transparent 71%);
+    animation:spin 40s linear infinite;opacity:.7}
+  .core{
+    position:absolute;inset:32%;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,#0a3d5c 0%,#041e30 70%);
+    border:2px solid var(--grn);
+    box-shadow:0 0 22px rgba(63,217,255,.45),inset 0 0 24px rgba(63,217,255,.25);
+    display:flex;align-items:center;justify-content:center;
+    transition:box-shadow .25s;
+  }
+  .core .mic{font-size:34px;filter:drop-shadow(0 0 6px rgba(63,217,255,.8))}
+  .reactor.listening .core{
+    animation:pulse 1.1s ease-in-out infinite;
+    box-shadow:0 0 44px rgba(165,236,255,.9),inset 0 0 30px rgba(165,236,255,.5);
+  }
+  .reactor.speaking .core{animation:pulse .5s ease-in-out infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes spinr{to{transform:rotate(-360deg)}}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+
+  /* waveform while listening */
+  .wave{display:flex;gap:3px;height:22px;align-items:center;justify-content:center;margin:4px 0;visibility:hidden}
+  .wave.on{visibility:visible}
+  .wave span{width:3px;background:var(--grn-bright);height:20%;animation:wv .9s ease-in-out infinite}
+  .wave span:nth-child(2n){animation-delay:.12s}.wave span:nth-child(3n){animation-delay:.25s}
+  .wave span:nth-child(4n){animation-delay:.05s}.wave span:nth-child(5n){animation-delay:.31s}
+  @keyframes wv{0%,100%{height:15%}50%{height:100%}}
+
+  .status{
+    font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;letter-spacing:.12em;
+    color:var(--grn-bright);text-transform:uppercase;min-height:18px;text-align:center;padding:0 8px;
+  }
+
+  /* ---- Log ---- */
+  .log{
+    flex:1;width:100%;max-width:760px;min-height:0;overflow-y:auto;
+    border:1px solid var(--line);background:var(--panel);
+    clip-path:polygon(0 0,calc(100% - 14px) 0,100% 14px,100% 100%,14px 100%,0 calc(100% - 14px));
+    padding:10px 14px;margin-top:8px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;
+  }
+  .log .me{color:var(--amber)}
+  .log .me::before{content:"ANDA › ";color:var(--grn-dim)}
+  .log .jv{color:var(--grn-bright)}
+  .log .jv::before{content:"KIRKEY › ";color:var(--grn-dim)}
+  .log .sysline{color:var(--grn-dim);font-size:11px}
+  .log p{margin-bottom:6px;user-select:text;-webkit-user-select:text;white-space:pre-wrap;word-break:break-word}
+
+  /* ---- Input ---- */
+  .cmd{display:flex;gap:8px;width:100%;max-width:760px;margin-top:10px}
+  .cmd input{
+    flex:1;background:rgba(2,20,32,.85);border:1px solid var(--line);color:var(--grn-bright);
+    padding:12px 14px;font-size:15px;font-family:ui-monospace,Menlo,Consolas,monospace;
+    outline:none;border-radius:4px;
+  }
+  .cmd input::placeholder{color:var(--grn-dim)}
+  .cmd button{
+    background:var(--grn);color:#020b14;border:none;padding:0 20px;font-weight:700;font-size:15px;
+    border-radius:4px;cursor:pointer;letter-spacing:.05em;
+  }
+  .hint{font-size:11px;color:var(--grn-dim);margin-top:6px;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">K.I.R.K.E.Y</div>
+  <div class="sys" id="sysline">SISTEM <b>ONLINE</b> <b id="ver">V3.5</b><br><button id="voiceBtn" type="button" style="background:none;border:1px solid var(--line);color:var(--grn);font:inherit;font-size:10px;padding:2px 6px;margin-top:2px;cursor:pointer">GANTI SUARA</button><br><a href="/dl.html" style="display:inline-block;margin-top:3px;font-size:10px;color:var(--amb,#ffc857);text-decoration:none;border:1px solid var(--line);padding:2px 6px">&#11015; KIRKEY DL (unduh link apa saja)</a></div>
+</header>
+<main>
+  <div class="side" id="sideL">
+    <div class="panel"><h3>WAKTU</h3><div class="val" id="clk">--:--</div></div>
+    <div class="panel"><h3>TANGGAL</h3><div class="val" id="dte" style="font-size:12px">-</div></div>
+    <div class="panel"><h3>CUACA BANDUNG</h3><div class="val" id="wx" style="font-size:12px">memuat…</div></div>
+  </div>
+
+  <div class="stage">
+    <div class="reactor" id="reactor">
+      <div class="ring r1"></div>
+      <div class="ring ticks"></div>
+      <div class="ring r2"></div>
+      <div class="ring r3"></div>
+      <div class="ring r4"></div>
+      <div class="core"><span class="mic">🎙</span></div>
+      <button id="micBtn" aria-label="Bicara dengan Kirkey"></button>
+    </div>
+    <div class="wave" id="wave"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="status" id="status">TEKAN LINGKARAN UNTUK BICARA</div>
+    <div class="log" id="log"></div>
+    <div class="cmd">
+      <input id="txt" type="text" placeholder="ketik perintah apa saja…" autocomplete="off">
+      <button id="send" type="button">KIRIM</button>
+    </div>
+    <div class="hint">Katakan apa saja. Contoh: "buka YouTube" · "putar lagu degung" · "navigasi ke alun-alun Bandung" · "ingatkan minum obat 10 menit lagi" · "kirim WA ke 0812... bilang aku telat"</div>
+  </div>
+
+  <div class="side" id="sideR">
+    <div class="panel"><h3>CONTOH PERINTAH</h3>
+      <div style="line-height:1.9;color:var(--grn)">
+        tanya naon waé (AI)<br>jam berapa · tanggal<br>cuaca / cuaca di Garut<br>buka youtube · putar degung<br>ingatkan aku … 10 menit deui<br>catat … · baca catatan<br>hitung 12 + 8 · timer 1 menit
+      </div>
+    </div>
+    <div class="panel"><h3>STATUS</h3><div class="val" id="net" style="font-size:12px">-</div></div>
+  </div>
+</main>
+
+<script>
+"use strict";
+const VERSION = "5.1";
+const $ = s => document.querySelector(s);
+const logEl = $("#log"), statusEl = $("#status"), reactor = $("#reactor"), wave = $("#wave");
+const IDLE = "TEKAN LINGKARAN UNTUK BICARA";
+function addLog(cls, text){ const p=document.createElement("p"); p.className=cls; p.textContent=text; logEl.appendChild(p); logEl.scrollTop=logEl.scrollHeight; return p; }
+let privacyNoteShown=false;
+function privacyNote(src){
+  if(privacyNoteShown||!src||!/piped|inv/.test(String(src))) return;
+  privacyNoteShown=true;
+  addLog("sysline","Catatan privasi: pencarian video tadi lewat server publik (Piped/Invidious) karena YouTube tidak menjawab. Server itu hanya menerima kata kunci pencariannya, bukan data lain dari HP Tuan.");
+}
+function addChips(alts){
+  const p=document.createElement("p"); p.className="sysline";
+  p.appendChild(document.createTextNode("Yang terdengar (ketuk untuk memakai): "));
+  alts.slice(0,5).forEach((t,i)=>{
+    const b=document.createElement("button");
+    b.textContent=t;
+    b.style.cssText="margin:2px 4px 2px 0;padding:3px 8px;background:#0a2233;color:#8fe6ff;border:1px solid #1d5a7a;border-radius:4px;font:inherit;font-size:12px";
+    b.onclick=()=>{ addLog("me",t); handle(t); };
+    p.appendChild(b);
+  });
+  logEl.appendChild(p); logEl.scrollTop=logEl.scrollHeight;
+}
+function shortPkg(pkg){ const s=String(pkg||"").split("."); return s.slice(-2).join("."); }
+function addAppChips(list, showPkg, max){
+  const p=document.createElement("p"); p.className="sysline";
+  p.appendChild(document.createTextNode("Aplikasi di HP (ketuk untuk membuka): "));
+  list.slice(0,max||5).forEach(ap=>{
+    const b=document.createElement("button");
+    b.textContent=showPkg?(ap.label+" · "+shortPkg(ap.pkg)):ap.label;
+    b.style.cssText="margin:2px 4px 2px 0;padding:3px 8px;background:#0a2233;color:#8fe6ff;border:1px solid #1d5a7a;border-radius:4px;font:inherit;font-size:12px";
+    b.onclick=()=>{ try{ if(JarvisNative.launchPackage(ap.pkg)) addLog("sysline","Membuka "+ap.label+" \u2026"); }catch(e){} };
+    p.appendChild(b);
+  });
+  logEl.appendChild(p); logEl.scrollTop=logEl.scrollHeight;
+}
+function addLink(label, url){
+  const p=document.createElement("p"); p.className="jv";
+  const a=document.createElement("a"); a.href=url; a.target="_blank"; a.rel="noopener"; a.textContent="[ "+label+" ]";
+  a.style.cssText="color:#ffc857;text-decoration:underline;user-select:text";
+  p.appendChild(a); logEl.appendChild(p); logEl.scrollTop=logEl.scrollHeight;
+}
+function setStatus(t){ statusEl.textContent=t; }
+try{ $("#ver").textContent="V"+VERSION; }catch(e){}
+
+/* ---------- waktu ---------- */
+const HARI=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function jamStr(d){ d=d||new Date(); return String(d.getHours()).padStart(2,"0")+"."+String(d.getMinutes()).padStart(2,"0"); }
+function tglStr(d){ d=d||new Date(); return HARI[d.getDay()]+", "+d.getDate()+" "+BULAN[d.getMonth()]+" "+d.getFullYear(); }
+setInterval(()=>{ $("#clk").textContent=jamStr(); $("#dte").textContent=tglStr(); },1000);
+$("#clk").textContent=jamStr(); $("#dte").textContent=tglStr();
+$("#net").textContent=navigator.onLine?"ONLINE":"OFFLINE";
+window.addEventListener("online",()=>$("#net").textContent="ONLINE");
+window.addEventListener("offline",()=>$("#net").textContent="OFFLINE");
+
+/* ---------- cuaca ---------- */
+const WMO={0:"cerah",1:"cerah sebagian",2:"berawan sebagian",3:"berawan",45:"berkabut",48:"berkabut",51:"gerimis",53:"gerimis",55:"gerimis lebat",61:"hujan ringan",63:"hujan sedang",65:"hujan lebat",80:"hujan lokal",81:"hujan lokal",82:"hujan deras",95:"badai petir",96:"badai petir",99:"badai petir"};
+async function cuacaKota(kota){
+  let lat=-6.9175, lon=107.6191, nama="Bandung";
+  if(kota){
+    const g=await (await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&language=id&name="+encodeURIComponent(kota))).json();
+    if(!g.results||!g.results.length) return "Punten, kota "+kota+" tidak ditemukan.";
+    lat=g.results[0].latitude; lon=g.results[0].longitude; nama=g.results[0].name;
+  }
+  const w=await (await fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&timezone=Asia%2FJakarta")).json();
+  const c=w.current;
+  return "Cuaca di "+nama+" saat ini "+(WMO[c.weather_code]||"tidak diketahui")+", suhu "+Math.round(c.temperature_2m)+" derajat, kelembapan "+c.relative_humidity_2m+" persen, angin "+Math.round(c.wind_speed_10m)+" kilometer per jam.";
+}
+function refreshPanel(){ cuacaKota().then(t=>{ $("#wx").textContent=t.replace(/^Cuaca di \w+ saat ini /,""); }).catch(()=>{ $("#wx").textContent="gagal memuat"; }); }
+refreshPanel(); setInterval(refreshPanel,10*60*1000);
+
+/* ---------- catatan ---------- */
+function getNotes(){ try{ return JSON.parse(localStorage.getItem("jarvis_notes")||"[]"); }catch(e){ return []; } }
+function setNotes(n){ try{ localStorage.setItem("jarvis_notes",JSON.stringify(n)); return true; }catch(e){ return false; } }
+
+const CANDA=[
+  "Kenapa komputer tidak pernah kedinginan? Karena banyak jendelanya, Tuan. Windows.",
+  "Dokter apa yang tidak bisa mengobati? Dokter cinta, Tuan.",
+  "Apa bedanya seribu dan sejuta? Tidak ada, sama-sama banyak.",
+  "Kalau hujan turun, apa yang naik? Payung, Tuan."
+];
+
+/* ---------- pengingat ---------- */
+function getRems(){ try{ return JSON.parse(localStorage.getItem("jarvis_reminders")||"[]"); }catch(e){ return []; } }
+function setRems(r){ try{ localStorage.setItem("jarvis_reminders",JSON.stringify(r)); }catch(e){} }
+function scheduleCheck(){
+  const now=Date.now(), keep=[];
+  getRems().forEach(rm=>{
+    if(rm.at<=now){
+      const t="Pengingat: "+rm.text; addLog("jv",t); speak(t);
+      try{ if(window.Notification&&Notification.permission==="granted") new Notification("Kirkey",{body:rm.text}); }catch(e){}
+      try{ if(navigator.vibrate) navigator.vibrate([300,150,300]); }catch(e){}
+    } else keep.push(rm);
+  });
+  setRems(keep);
+}
+setInterval(scheduleCheck,5000);
+function addReminder(text,ms){
+  const r=getRems(); r.push({text:text,at:Date.now()+ms}); setRems(r);
+}
+function fmtDur(ms){
+  const s=Math.round(ms/1000);
+  if(s<60) return s+" detik"; if(s<3600) return Math.round(s/60)+" menit";
+  const h=Math.floor(s/3600), m=Math.round((s%3600)/60);
+  return h+" jam"+(m?" "+m+" menit":"");
+}
+
+/* ---------- membuka app / situs ----------
+   Android: URL https dibungkus intent:// supaya sistem langsung melempar ke aplikasinya
+   (app link). Kalau aplikasinya tidak terpasang, S.browser_fallback_url memuat situsnya
+   di tab ini, jadi tombol kembali tetap balik ke Kirkey. Tanpa window.open, jadi tidak
+   kena pemblokir popup Chrome saat perintah datang dari suara. ---------- */
+const IS_ANDROID=/Android/i.test(navigator.userAgent||"");
+const NATIVE=(typeof window.JarvisNative!=="undefined");
+/* Jembatan aplikasi Android asli (APK Kirkey): kalau perintah dijalankan dari APK,
+   pendengar, pengeras suara, dan pembuka aplikasi memakai sistem HP langsung,
+   bukan trik web yang dibatasi Chrome. */
+window.__jarvisNative={
+  onAlts:function(a){ try{ if(a&&a.length>1) addChips(a); }catch(e){} },
+  onResult:function(t){ try{ window.__tHeard=performance.now(); addLog("me",t); handle(t); }catch(e){} },
+  onYoutube:function(j){ try{
+    const r=JSON.parse(j||"{}");
+    privacyNote(r.src);
+    if(r.err) addLog("sysline","Diagnosa: pencarian video gagal ("+r.err+"). Kirim baris ini ke pembuat Kirkey.");
+    else if(r.ok) addLog("sysline","Diagnosa YouTube: video ditemukan ("+(r.src||"?")+"), sedang diputar.");
+  }catch(e){} },
+  onGotube:function(j){ try{
+    const r=JSON.parse(j||"{}");
+    privacyNote(r.src);
+    const cm={w:"watch",v:"vnd",y:"youtu.be",r:"hasil",h:"bagi",s:"cari",t:"kirim"};
+    const parts=String(r.caps||"").match(/[wvyrbst]\d/g)||[];
+    addLog("sysline","Diagnosa GoTube: "+(r.pkg||"?")+(parts.length?(" | "+parts.map(x=>cm[x[0]]+":"+(x[1]==="1"?"ya":"TIDAK")).join(" ")):"")+" | via:"+(r.via||"?")+(r.err?" | scrape:"+r.err:"")+". Kirim baris ini ke pembuat Kirkey.");
+  }catch(e){} },
+  onPartial:function(t){ try{ setStatus("MENDENGARKAN… "+t); }catch(e){} },
+  onReady:function(){ try{ setStatus("MENDENGARKAN… SILAKAN BICARA"); }catch(e){} },
+  onError:function(c){ listening=false; reactor.classList.remove("listening"); wave.classList.remove("on");
+    if(String(c)==="9"){ setStatus("MIKROFON DITOLAK - IZINKAN DI PENGATURAN"); addLog("sysline","Izin mikrofon ditolak. Buka Pengaturan > Aplikasi > Kirkey > Izin > Mikrofon, lalu coba lagi."); }
+    else if(String(c)==="7") setStatus("TIDAK TERDENGAR - COBA LAGI");
+    else setStatus("MIC ERROR "+c); },
+  onEnd:function(){ listening=false; reactor.classList.remove("listening"); wave.classList.remove("on"); if(!reactor.classList.contains("speaking")&&statusEl.textContent.indexOf("MIKIR")<0) setStatus(IDLE); },
+  onSpeakStart:function(){ reactor.classList.add("speaking"); setStatus("KIRKEY BICARA…"); },
+  onSpeakDone:function(){ reactor.classList.remove("speaking"); setStatus(IDLE); }
+};
+const APPS={
+  youtube:{w:"https://www.youtube.com",pkg:"com.google.android.youtube",launch:true},
+  whatsapp:{w:"https://web.whatsapp.com",aw:"https://wa.me/",pkg:"com.whatsapp"},
+  wa:{w:"https://web.whatsapp.com",aw:"https://wa.me/",pkg:"com.whatsapp"},
+  maps:{w:"https://maps.google.com",pkg:"com.google.android.maps"},
+  peta:{w:"https://maps.google.com",pkg:"com.google.android.maps"},
+  gmail:{w:"https://mail.google.com",pkg:"com.google.android.gm"},
+  instagram:{w:"https://www.instagram.com",pkg:"com.instagram.android"},
+  facebook:{w:"https://www.facebook.com",pkg:"com.facebook.katana"},
+  tiktok:{w:"https://www.tiktok.com",pkg:"com.zhiliaoapp.musically"},
+  spotify:{w:"https://open.spotify.com",pkg:"com.spotify.music"},
+  telegram:{w:"https://web.telegram.org",pkg:"org.telegram.messenger"},
+  google:{w:"https://www.google.com"}, chrome:{w:"https://www.google.com"},
+  playstore:{w:"https://play.google.com/store",pkg:"com.android.vending"},
+  "play store":{w:"https://play.google.com/store",pkg:"com.android.vending"},
+  tokopedia:{w:"https://www.tokopedia.com",pkg:"com.tokopedia.tkpd"},
+  shopee:{w:"https://shopee.co.id",pkg:"com.shopee.id"},
+  gojek:{w:"https://www.gojek.com",scheme:"gojek://",pkg:"com.gojek.app",launch:true},
+  grab:{w:"https://www.grab.com/id/",scheme:"grab://",pkg:"com.grabtaxi.passenger",launch:true},
+  /* alias salah dengar yang umum dari input suara */
+  "go jek":{w:"https://www.gojek.com",scheme:"gojek://",pkg:"com.gojek.app",launch:true},
+  gojack:{w:"https://www.gojek.com",scheme:"gojek://",pkg:"com.gojek.app",launch:true},
+  greb:{w:"https://www.grab.com/id/",scheme:"grab://",pkg:"com.grabtaxi.passenger",launch:true},
+  /* aplikasi bank & dompet digital: tidak ada web yang berguna, jadi langsung
+     lempar launcher aplikasinya (package). Kalau tidak terpasang, fallback
+     membuka halamannya di Play Store. */
+  bca:{w:"https://play.google.com/store/apps/details?id=com.bca",pkg:"com.bca",launch:true},
+  "bca mobile":{w:"https://play.google.com/store/apps/details?id=com.bca",pkg:"com.bca",launch:true},
+  mybca:{w:"https://play.google.com/store/apps/details?id=com.bca.mybca",pkg:"com.bca.mybca",launch:true},
+  "my bca":{w:"https://play.google.com/store/apps/details?id=com.bca.mybca",pkg:"com.bca.mybca",launch:true},
+  dana:{w:"https://play.google.com/store/apps/details?id=id.dana",pkg:"id.dana",launch:true},
+  ovo:{w:"https://play.google.com/store/apps/details?id=ovo.id",pkg:"ovo.id",launch:true},
+  gopay:{w:"https://play.google.com/store/apps/details?id=com.gojek.app",scheme:"gojek://gopay",pkg:"com.gojek.app",launch:true},
+  "go pay":{w:"https://play.google.com/store/apps/details?id=com.gojek.app",scheme:"gojek://gopay",pkg:"com.gojek.app",launch:true},
+  brimo:{w:"https://play.google.com/store/apps/details?id=id.co.bri.brimo",pkg:"id.co.bri.brimo",launch:true},
+  bri:{w:"https://play.google.com/store/apps/details?id=id.co.bri.brimo",pkg:"id.co.bri.brimo",launch:true},
+  livin:{w:"https://play.google.com/store/apps/details?id=id.bmri.livin",pkg:"id.bmri.livin",launch:true},
+  "livin mandiri":{w:"https://play.google.com/store/apps/details?id=id.bmri.livin",pkg:"id.bmri.livin",launch:true},
+  mandiri:{w:"https://play.google.com/store/apps/details?id=id.bmri.livin",pkg:"id.bmri.livin",launch:true},
+  bni:{w:"https://play.google.com/store/apps/details?id=src.com.bni",pkg:"src.com.bni",launch:true},
+  flip:{w:"https://play.google.com/store/apps/details?id=id.flip",pkg:"id.flip",launch:true},
+  jenius:{w:"https://play.google.com/store/apps/details?id=com.btpn.dc",pkg:"com.btpn.dc",launch:true},
+  twitter:{w:"https://x.com",pkg:"com.twitter.android"}, x:{w:"https://x.com",pkg:"com.twitter.android"},
+  netflix:{w:"https://www.netflix.com",pkg:"com.netflix.mediaclient"},
+  kamera:{i:"intent:#Intent;action=android.media.action.IMAGE_CAPTURE;end"},
+  camera:{i:"intent:#Intent;action=android.media.action.IMAGE_CAPTURE;end"},
+  pengaturan:{i:"intent:#Intent;action=android.settings.SETTINGS;end"},
+  setelan:{i:"intent:#Intent;action=android.settings.SETTINGS;end"},
+  settings:{i:"intent:#Intent;action=android.settings.SETTINGS;end"},
+  telepon:{i:"tel:"},
+  kalkulator:{i:"intent:#Intent;action=android.intent.action.MAIN;category=android.intent.category.APP_CALCULATOR;end"}
+};
+// Lempar launcher aplikasi langsung dari packagenya.
+// PENTING: tanpa S.browser_fallback_url. Di v3.3/v3.4 fallback otomatis itu
+// bikin kegagalan launch diam-diam berakhir di halaman Play Store (keluhan Tuan).
+// Sekarang kegagalan terlihat jelas, lalu tautan Play Store muncul sebagai pilihan.
+function launchIntent(pkg){
+  return "intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package="+pkg+";end";
+}
+function launchIntentSimple(pkg){ return "intent://#Intent;package="+pkg+";end"; }
+/* Chrome Android hanya melempar ke aplikasi lain kalau ada gestur asli (ketukan)
+   yang masih aktif. Ketukan pada tombol mic / kirim dihitung gestur dan aktif
+   sekitar 5 detik (transient user activation). Jadi kalau perintah suara selesai
+   diproses cepat, aplikasi bisa LANGSUNG terbuka otomatis dari ketukan mic tadi.
+   Kalau jendela itu sudah lewat, muncul tombol kuning: ketukannya gestur baru. */
+let lastGestureAt=0;
+try{ document.addEventListener("pointerdown",()=>{ lastGestureAt=Date.now(); },true); }catch(e){}
+function canAutoLaunch(){
+  try{ if(navigator.userActivation && navigator.userActivation.isActive) return true; }catch(e){}
+  return Date.now()-lastGestureAt<4500;
+}
+function showLaunchButton(key,intent1,intent2,web){
+  const p=document.createElement("p"); p.className="jv";
+  const b=document.createElement("button"); b.type="button";
+  b.textContent="KETUK UNTUK MEMBUKA "+key.toUpperCase();
+  b.style.cssText="display:block;width:100%;margin:8px 0;padding:14px 10px;background:#ffc857;color:#000;border:none;border-radius:8px;font:inherit;font-size:15px;font-weight:bold;cursor:pointer;box-shadow:0 0 12px rgba(255,200,87,.5)";
+  let storeShown=false;
+  b.addEventListener("click",()=>{
+    lastGestureAt=Date.now();
+    navTo(intent1);
+    setTimeout(()=>{ if(!document.hidden) navTo(intent2); },1800);
+    setTimeout(()=>{
+      if(!document.hidden && !storeShown){ storeShown=true;
+        b.textContent="COBA KETUK LAGI - "+key.toUpperCase()+" BELUM TERBUKA";
+        if(web) addLink("Tidak terbuka juga? Ketuk di sini untuk halaman "+key+" di Play Store",web);
+      }
+    },3600);
+  });
+  p.appendChild(b); logEl.appendChild(p); logEl.scrollTop=logEl.scrollHeight;
+  return b;
+}
+function launchAppFlow(pkg,key,web){
+  if(NATIVE){
+    let ok=false; try{ ok=JarvisNative.launchPackage(pkg); }catch(e){}
+    if(ok) return "Baik, aplikasi "+key+" saya buka sekarang.";
+    let inst=false; try{ inst=JarvisNative.isInstalled(pkg); }catch(e){}
+    if(web) addLink("Halaman "+key+" di Play Store",web);
+    return inst?("Maaf Tuan, "+key+" tidak mau terbuka. Coba buka manual sekali, lalu ulangi perintahnya."):("Sepertinya "+key+" belum terpasang di HP Tuan. Ini tautan Play Store-nya.");
+  }
+  const intent1=launchIntent(pkg), intent2=launchIntentSimple(pkg);
+  if(canAutoLaunch()){
+    navTo(intent1);
+    const b=showLaunchButton(key,intent1,intent2,web);
+    setTimeout(()=>{ if(!document.hidden){ b.textContent="KETUK DI SINI - "+key.toUpperCase()+" BELUM TERBUKA"; } },2600);
+    return "Baik, saya buka "+key+"-nya sekarang. Kalau belum terbuka, ketuk tombol kuning di layar.";
+  }
+  showLaunchButton(key,intent1,intent2,web);
+  return "Baik, ketuk tombol kuning di layar, aplikasi "+key+" langsung terbuka.";
+}
+function navTo(url){ try{ window.location.href=url; }catch(e){} }
+function intentUrl(url,pkg){
+  const m=String(url).match(/^https?:\/\/(.+)$/); if(!m) return null;
+  let u="intent://"+m[1]+"#Intent;scheme=https;";
+  if(pkg) u+="package="+pkg+";";
+  u+="S.browser_fallback_url="+encodeURIComponent(url)+";end";
+  return u;
+}
+// Pergi ke target. Di Android: bungkus jadi intent:// (aplikasi langsung terbuka,
+// fallback situs di tab ini). Di desktop: tab baru seperti biasa.
+function go(url,label,pkg){
+  if(NATIVE){
+    let ok=false; try{ ok=JarvisNative.openUrl(url); }catch(e){}
+    if(!ok) addLink("Ketuk untuk membuka "+(label||url),url);
+    stayNote(); return;
+  }
+  if(IS_ANDROID){
+    const iu=intentUrl(url,pkg);
+    if(iu){ setTimeout(()=>navTo(iu),900); stayNote(); return; }
+    setTimeout(()=>navTo(url),900); stayNote(); return;
+  }
+  openWeb(url,label);
+}
+function openWeb(url,label){
+  let w=null; try{ w=window.open(url,"_blank"); }catch(e){}
+  if(!w){ if(IS_ANDROID){ setTimeout(()=>navTo(url),900); stayNote(); return; } addLink("Ketuk untuk membuka "+(label||url),url); }
+}
+function openApp(name){
+  if(NATIVE){
+    // v4.8: pindai label semua aplikasi di HP dulu, baru daftar hardcoded
+    let fr={}; try{ fr=JSON.parse(JarvisNative.findApps(name)||"{}"); }catch(e){}
+    const ms=fr.matches||[];
+    if(ms.length===1||(ms.length>1&&ms[0].score<ms[1].score)){
+      try{ if(JarvisNative.launchPackage(ms[0].pkg)){ window.__tLaunched=performance.now(); return "Baik, buka "+ms[0].label+"."; } }catch(e){}
+    } else if(ms.length>1){
+      addAppChips(ms,true);
+      addLog("sysline","Diagnosa mirip '"+name+"': "+ms.map(x=>x.label+"="+x.pkg).join("; ")+". Kirim baris ini ke pembuat Kirkey.");
+      return "Ada beberapa aplikasi mirip \""+name+"\". Ketuk yang Tuan maksud.";
+    }
+    const hk=Object.keys(APPS).sort((a,b)=>b.length-a.length).find(k=>name.indexOf(k)>=0);
+    if(hk&&APPS[hk].pkg){
+      let ok=false; try{ ok=JarvisNative.launchPackage(APPS[hk].pkg); }catch(e){}
+      if(ok){ window.__tLaunched=performance.now(); return "Baik, buka "+hk+"-nya."; }
+    }
+    if(fr.closest&&fr.closest.length){
+      addAppChips(fr.closest,true);
+      return "Aplikasi \""+name+"\" tidak ketemu di HP Tuan. Mungkin maksudnya salah satu ini:";
+    }
+    return "Aplikasi \""+name+"\" tidak ketemu di HP Tuan, dan tidak ada nama yang mirip.";
+  }
+  const key=Object.keys(APPS).sort((a,b)=>b.length-a.length).find(k=>name.indexOf(k)>=0);
+  if(key){
+    const a=APPS[key];
+    if(NATIVE){
+      if(a.launch&&a.pkg) return launchAppFlow(a.pkg,key,a.w);
+      if(a.i){
+        let ok=false;
+        try{ ok=a.i.indexOf("intent:")===0?JarvisNative.launchIntentUri(a.i):JarvisNative.openUrl(a.i); }catch(e){}
+        return ok?("Baik, saya buka "+key+"-nya sekarang."):("Maaf, "+key+" tidak bisa saya buka dari sini.");
+      }
+      if(a.scheme){
+        let ok=false; try{ ok=JarvisNative.openUrl(a.scheme); }catch(e){}
+        return ok?("Baik, saya buka "+key+"-nya sekarang."):("Aplikasi "+key+" sepertinya belum terpasang, Tuan.");
+      }
+      if(a.w){ go(a.aw||a.w,key,a.pkg); return "Mangga, saya buka "+key+"."; }
+    }
+    if(IS_ANDROID){
+      if(a.launch&&a.pkg){ return launchAppFlow(a.pkg,key,a.w); }
+      if(a.i){
+        if(canAutoLaunch()){ navTo(a.i); return "Baik, saya buka "+key+"-nya sekarang."; }
+        showLaunchButton(key,a.i,null,null);
+        return "Baik, ketuk tombol kuning di layar untuk membuka "+key+".";
+      }
+      if(a.scheme){
+        if(canAutoLaunch()){ navTo(a.scheme); return "Baik, saya buka "+key+"-nya sekarang. Kalau belum terbuka, ketuk tombol kuning di layar."; }
+        showLaunchButton(key,a.scheme,null,a.w);
+        return "Baik, ketuk tombol kuning di layar untuk membuka "+key+".";
+      }
+      if(a.w){ go(a.aw||a.w,key,a.pkg); return "Mangga, saya buka "+key+"."; }
+    } else {
+      if(a.w){ openWeb(a.w,key); return "Mangga, saya buka "+key+"."; }
+      if(a.i){ navTo(a.i); return "Mangga, saya buka "+key+"."; }
+    }
+  }
+  if(NATIVE){
+    try{
+      const r=JSON.parse(JarvisNative.findAndLaunch(name)||"{}");
+      if(r&&r.ok) return "Baik, saya buka "+(r.label||name)+".";
+    }catch(e){}
+  }
+  const dom=name.replace(/\s+/g,"");
+  if(/\.[a-z]{2,}/.test(dom)){ go("https://"+dom.replace(/^https?:\/\//,""),dom); return "Mangga, saya buka "+dom+"."; }
+  go("https://www.google.com/search?q="+encodeURIComponent(name),name);
+  return "Saya belum kenal aplikasi "+name+", jadi saya carikan di Google.";
+}
+let stayNoteShown=false;
+function stayNote(){ if(stayNoteShown) return; stayNoteShown=true;
+  addLog("sysline","Perintah dijalankan. Kalau aplikasinya terbuka atau situsnya dimuat di tab ini, tekan tombol kembali untuk balik ke Kirkey.");
+}
+function digits(s){ let d=(s||"").replace(/[^\d+]/g,""); return d; }
+function waNumber(n){ n=digits(n).replace(/^\+/,""); if(n.startsWith("0")) n="62"+n.slice(1); return n; }
+
+/* ---------- eksekusi action (dipakai mesin lokal & AI) ---------- */
+async function runAction(a){
+  try{
+    switch(a.type){
+      case "open": return openApp(String(a.app||"").toLowerCase());
+      case "list_apps": {
+        if(!NATIVE) return "Daftar aplikasi hanya bisa saya baca lewat aplikasi Kirkey di HP Tuan.";
+        let arr=[]; try{ arr=JSON.parse(JarvisNative.listApps("")||"[]"); }catch(e){}
+        if(!arr.length) return "Tidak ada aplikasi yang terbaca di HP Tuan.";
+        addAppChips(arr,true,arr.length);
+        addLog("sysline","Diagnosa aplikasi ("+arr.length+"): "+arr.map(x=>x.label+"="+x.pkg).join("; ")+". Kirim baris ini ke pembuat Kirkey.");
+        return "Ini "+arr.length+" aplikasi yang terpasang di HP Tuan. Ketuk untuk membuka.";
+      }
+      case "find_apps": {
+        if(!NATIVE) return "Pencarian aplikasi hanya bisa lewat aplikasi Kirkey di HP Tuan.";
+        const fq=String(a.query||"").trim();
+        let arr=[]; try{ arr=JSON.parse(JarvisNative.listApps(fq)||"[]"); }catch(e){}
+        if(!arr.length) return "Tidak ada aplikasi yang cocok dengan \""+fq+"\" di HP Tuan.";
+        addAppChips(arr,true,10);
+        addLog("sysline","Diagnosa cari '"+fq+"': "+arr.slice(0,10).map(x=>x.label+"="+x.pkg).join("; ")+". Kirim baris ini ke pembuat Kirkey.");
+        return "Aplikasi yang cocok dengan \""+fq+"\":";
+      }
+      case "gotube": {
+        const gq=String(a.query||"").trim();
+        if(!NATIVE) return gq?("GoTube itu aplikasi terpisah di HP Tuan. Lewat aplikasi Kirkey saya bisa langsung putar "+gq+" di dalamnya; di browser saya tidak bisa membukanya."):"GoTube itu aplikasi terpisah di HP Tuan, jadi hanya bisa saya buka lewat aplikasi Kirkey, bukan dari browser.";
+        let r={};
+        try{ r=JSON.parse((gq?JarvisNative.gotubePlay(gq):JarvisNative.launchByLabel("gotube",""))||"{}"); }catch(e){}
+        if(!r||!r.found) return "Aplikasi GoTube sepertinya belum terpasang di HP Tuan, jadi tidak bisa saya buka. Kalau di HP namanya bukan persis GoTube, bilang ya.";
+        const nm=r.label||"GoTube";
+        privacyNote(r.src);
+        if(r.async) return "Baik, buka "+nm+" dan carikan "+gq+". Kalau hanya muncul teks, ketuk tautannya ya.";
+        if(r.caps){
+          const cm={w:"watch",v:"vnd",y:"youtu.be",r:"hasil",h:"bagi",s:"cari",t:"kirim"};
+          const parts=String(r.caps).match(/[wvyrbst]\d/g)||[];
+          addLog("sysline","Diagnosa GoTube: "+(r.pkg||"?")+" | "+parts.map(x=>cm[x[0]]+":"+(x[1]==="1"?"ya":"TIDAK")).join(" ")+" | via:"+r.via+(r.err?" | scrape:"+r.err:"")+". Kirim baris ini ke pembuat Kirkey.");
+        } else if(r.err) addLog("sysline","Diagnosa: pencarian video gagal ("+r.err+"). Kirim baris ini ke pembuat Kirkey.");
+        return "Baik, buka "+nm+".";
+      }
+      case "url": { let u=String(a.url||""); if(!/^https?:\/\//.test(u)) u="https://"+u; go(u); return null; }
+      case "search": go("https://www.google.com/search?q="+encodeURIComponent(a.query||""),"hasil Google"); return null;
+      case "youtube": {
+        const yq=String(a.query||"");
+        if(NATIVE){
+          try{
+            const r=JSON.parse(JarvisNative.youtubePlay(yq,a.mostViewed===true)||"{}");
+            if(r&&r.ok){
+              if(r.mode==="instant") return "Baik, buka YouTube dan putar "+yq+".";
+              privacyNote(r.src);
+              if(r.err) addLog("sysline","Diagnosa: pencarian video gagal ("+r.err+"). Kirim baris ini ke pembuat Kirkey.");
+              if(r.mode==="mostviewed") return "Baik, ini "+yq+" yang paling banyak ditonton di YouTube.";
+              if(r.mode==="play") return "Baik, saya putar "+yq+" di YouTube sekarang.";
+              if(r.mode==="play-intent") return "Baik, saya minta YouTube memutar "+yq+" langsung.";
+              return "Baik, ini hasil "+yq+" di YouTube. Ketuk videonya untuk memutar.";
+            }
+          }catch(e){}
+          return "Maaf Tuan, YouTube tidak merespons. Coba buka aplikasinya manual dulu.";
+        }
+        go("https://www.youtube.com/results?search_query="+encodeURIComponent(yq),"YouTube: "+yq,"com.google.android.youtube");
+        return "Baik, saya tampilkan hasil "+yq+" di YouTube.";
+      }
+      case "maps": {
+        const mq=String(a.query||"");
+        if(NATIVE){
+          try{ if(JarvisNative.openUrl(a.mode==="nav"?("google.navigation:q="+encodeURIComponent(mq)):("geo:0,0?q="+encodeURIComponent(mq)))) return null; }catch(e){}
+        }
+        go("https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(mq),"Google Maps","com.google.android.maps"); return null;
+      }
+      case "call": navTo("tel:"+digits(a.number)); return null;
+      case "sms": navTo("sms:"+digits(a.number)+(a.text?"?body="+encodeURIComponent(a.text):"")); return null;
+      case "whatsapp": go("https://wa.me/"+waNumber(a.number)+(a.text?"?text="+encodeURIComponent(a.text):""),"WhatsApp","com.whatsapp"); return null;
+      case "spotify": {
+        if(NATIVE){ try{ if(JarvisNative.openUrl("spotify:search:"+String(a.query||""))) return null; }catch(e){} }
+        go("https://open.spotify.com/search/"+encodeURIComponent(a.query||""),"Spotify","com.spotify.music"); return null;
+      }
+      case "timer": { const ms=Math.max(1,+a.seconds||0)*1000; addReminder("Timer "+fmtDur(ms)+" selesai",ms); return null; }
+      case "reminder": { const ms=Math.max(1,+a.seconds||0)*1000; addReminder(a.text||"waktunya",ms); return null; }
+      case "note": { const n=getNotes(); n.push(String(a.text||"")); setNotes(n); return null; }
+      case "read_notes": { const n=getNotes(); return n.length?"Catatan Tuan: "+n.map((x,i)=>(i+1)+". "+x).join(". "):"Belum ada catatan."; }
+      case "clear_notes": setNotes([]); return null;
+      case "weather": return await cuacaKota((a.city||"").trim()||null);
+      case "stop": try{ if(NATIVE) JarvisNative.stopSpeak(); speechSynthesis.cancel(); if(curAudio) curAudio.pause(); }catch(e){} return null;
+    }
+  }catch(e){ return "Maaf, perintah itu gagal dijalankan."; }
+  return null;
+}
+
+/* ---------- mesin perintah lokal (instan, tanpa batas) ---------- */
+const UNIT={detik:1,second:1,sec:1,menit:60,minute:60,min:60,jam:3600,hour:3600};
+function durasi(s){
+  let total=0, found=false, m, re=/(\d+(?:[.,]\d+)?|setengah|sejam|semenit|sedetik)\s*(detik|menit|jam|second|minute|hour|sec|min)?/g;
+  if(/setengah jam/.test(s)){ return 1800; }
+  if(/sejam/.test(s)) return 3600; if(/semenit/.test(s)) return 60;
+  const rx=/(\d+(?:[.,]\d+)?)\s*(detik|menit|jam|second|minute|hour|sec|min)\b/g;
+  while((m=rx.exec(s))){ total+=parseFloat(m[1].replace(",","."))*UNIT[m[2]]; found=true; }
+  return found?total:0;
+}
+function clockTarget(s){
+  const m=s.match(/(?:jam|pukul)\s+(\d{1,2})(?:[.:](\d{2}))?\s*(pagi|siang|sore|malam)?/);
+  if(!m) return 0;
+  let h=+m[1], mi=+(m[2]||0); const p=m[3];
+  if(p==="sore"||p==="malam"){ if(h<12) h+=12; } else if(p==="siang"&&h<11) h+=12;
+  if(h>23||mi>59) return 0;
+  const d=new Date(); d.setHours(h,mi,0,0);
+  if(/besok/.test(s)) d.setDate(d.getDate()+1);
+  else if(d.getTime()<=Date.now()) d.setDate(d.getDate()+1);
+  return Math.round((d.getTime()-Date.now())/1000);
+}
+function cleanReminderText(s){
+  return s.replace(/^(tolong|please|coba|dong|ya|jarvis)\s+/,"")
+    .replace(/\b(ingatkan|ingetin|ingetkan|ingatin|pengingat|buat pengingat|set pengingat|bangunkan|bangunin)\b/,"")
+    .replace(/\b(saya|aku|abdi|urang|untuk|buat|supaya|agar|bahwa|kalau|nanti|ya|dong|tolong)\b/g," ")
+    .replace(/\b(dalam|dina|setelah)?\s*\d+(?:[.,]\d+)?\s*(detik|menit|jam)(\s*(lagi|deui))?/g," ")
+    .replace(/\b(setengah jam|sejam|semenit)(\s*(lagi|deui))?/g," ")
+    .replace(/\b(besok|nanti)?\s*(jam|pukul)\s+\d{1,2}([.:]\d{2})?\s*(pagi|siang|sore|malam)?/g," ")
+    .replace(/\b(lagi|deui)\b/g," ").replace(/\s+/g," ").trim();
+}
+// kembalikan {say, actions:[...] , asyncSay?} atau null kalau tidak dikenal
+function parseLocal(raw){
+  const orig=(raw||"").trim(); let c=orig.toLowerCase().replace(/[!?]+$/,"").trim();
+  c=c.replace(/\bgo[\s-]?(?:you[\s-]?tube|yu[\s-]?tube|yu[\s-]?tub|yutub|yuutub|u[\s-]?tube|utube|tube)\b/g,"gotube");
+  c=c.replace(/\b(?:you[\s-]?tube|yu[\s-]?tube|yu[\s-]?tub|yutub|yuutub|u[\s-]?tube|yt)\b/g,"youtube");
+  // v4.9: variasi ucapan "buka" + alias fonetik aplikasi
+  c=c.replace(/\bbukain\b|\bbukakan\b|\bbukin\b|\bbukake\b/g,"buka");
+  c=c.replace(/\btolong\s+(?=buka\b)/g,"");
+  c=c.replace(/\bshopee[\s-]?food\b/g,"shopee food");
+  c=c.replace(/\bla\s*la\s*(muf|mu|move|mouf|muv|moove|mov)\b/g,"lalamove");
+  c=c.replace(/\b(?:mitra\s+lalamove|lalamove\s+mitra|lalamove\s+driver|driver\s+lalamove)\b/g,"lalamove driver");
+  c=c.replace(/^(?:tolong|tolongin|tolonglah|mohon|coba|please|plis)\s+/,"");
+  c=c.replace(/^(hai |halo |hey |oke |ok |(?:kirkey|kirkay|kirkai|kerkey|kerkay|kirki|kirke|kirkie|kirkah|jarvis)[, ]*|tolong |coba |bisa |bisakah |minta |dong )+/,"").replace(/\s+(dong|donk|ya|yaa|aja|saja|sekarang|please|deh|sih|nih)$/,"").trim();
+  if(!c) return {say:"Maaf, saya tidak mendengar. Silakan ulangi."};
+  let m;
+
+  if(/^(stop|diam|berhenti|matikan suara|eureun|cukup)\b/.test(c)) return {say:"Baik, saya diam.",actions:[{type:"stop"}]};
+  if(/assalam/.test(c)) return {say:"Waalaikumsalam, Tuan Imam. Kirkey siap melayani."};
+  if(/^(halo|hai|hello|hi|sampurasun|selamat (pagi|siang|sore|malam))\b/.test(c)) return {say:"Sampurasun, Tuan Imam. Ada yang bisa saya bantu?"};
+  if(/siapa (kamu|namamu|anda)|kamu siapa|nama (kamu|mu)/.test(c)) return {say:"Saya Kirkey, asisten pribadi Tuan Imam. Perintahkan saja."};
+  if(/terima kasih|hatur nuhun|makasih|nuhun/.test(c)) return {say:"Sama-sama, Tuan. Dengan senang hati."};
+  if(/versi|version/.test(c)&&/jarvis|kamu|sistem|berapa|apa/.test(c)) return {say:"Saya Kirkey versi "+VERSION+"."};
+
+  // pengingat / timer / alarm
+  if(/\b(ingatkan|ingetin|ingetkan|ingatin|pengingat|bangunkan|bangunin)\b/.test(c)){
+    let sec=durasi(c); if(!sec) sec=clockTarget(c);
+    if(sec){
+      const t=cleanReminderText(c)||"waktunya";
+      return {say:"Baik, saya ingatkan "+t+" "+(durasi(c)?fmtDur(sec*1000)+" lagi":"pada jam "+(c.match(/(?:jam|pukul)\s+(\d{1,2}(?:[.:]\d{2})?)/)||[])[1])+".",actions:[{type:"reminder",text:t,seconds:sec}],notif:true};
+    }
+    return {say:"Kapan harus saya ingatkan, Tuan? Contoh: ingatkan minum obat 10 menit lagi, atau jam 9 malam."};
+  }
+  if(/\b(timer|alarm|hitung mundur|stopwatch)\b/.test(c)){
+    let sec=durasi(c)||clockTarget(c);
+    if(sec) return {say:"Baik, "+(/alarm/.test(c)?"alarm":"timer")+" "+fmtDur(sec*1000)+" sudah saya pasang.",actions:[{type:"timer",seconds:sec}],notif:true};
+    return {say:"Berapa lama, Tuan? Contoh: timer 5 menit."};
+  }
+
+  // WhatsApp / SMS / telepon
+  m=c.match(/(?:kirim|kirimkan|kirimin|tulis)\s*(?:sebuah\s*)?(?:pesan|chat)?\s*(wa|whatsapp|sms)?\s*(?:pesan\s*)?(?:ke|kepada)\s*(\+?[\d\s-]{6,})\s*(?:(?:isinya|bilang|dengan pesan|pesan|isi|yang isinya)\s+(.+))?$/);
+  if(m){
+    const text=(m[3]||"").trim(); const via=(m[1]||"wa");
+    if(via==="sms") return {say:"Baik, saya siapkan SMS ke "+digits(m[2])+".",actions:[{type:"sms",number:m[2],text:text}]};
+    return {say:"Baik, saya siapkan WhatsApp ke "+digits(m[2])+". Tuan tinggal menekan kirim.",actions:[{type:"whatsapp",number:m[2],text:text}]};
+  }
+  m=c.match(/(?:telepon|telpon|telp|call|panggil|hubungi|nelpon)\s*(?:ke\s*)?(\+?[\d\s-]{5,})$/);
+  if(m) return {say:"Baik, saya hubungi "+digits(m[1])+".",actions:[{type:"call",number:m[1]}]};
+  if(/^(telepon|telpon|nelpon|call|hubungi)\s+\D/.test(c)) return {say:"Saya belum bisa membaca daftar kontak Tuan. Sebutkan nomornya, misalnya telepon 0812 3456 7890.",actions:[{type:"open",app:"telepon"}]};
+
+  // navigasi / peta
+  m=c.match(/(?:navigasi|navigasikan|rute|petunjuk arah|arah|antar(?:kan)? (?:saya|aku)|jalan)\s*(?:ke|menuju)\s+(.+)/)||c.match(/(?:peta|map|maps|lokasi|dimana|di mana)\s+(?:dari\s+)?(.+)/)||c.match(/(?:cari|carikan)\s+(.+?)\s+(?:terdekat|di sekitar|dekat sini)/);
+  if(m){
+    const nav=/^(?:navigasi|navigasikan|rute|petunjuk arah|arah|antar|jalan)/.test(c);
+    const mqp=m[1].trim().replace(/^(?:cari|carikan|cariin|search)\s+/,"");
+    return {say:nav?("Baik, navigasi ke "+mqp+" langsung dimulai."):("Baik, saya tampilkan "+mqp+" di Google Maps."),actions:[{type:"maps",query:mqp+(/terdekat|sekitar|dekat sini/.test(c)&&!/terdekat/.test(mqp)?" terdekat":""),mode:nav?"nav":"search"}]};
+  }
+
+  // musik/video
+  m=c.match(/\b(?:putar|putarkan|putarin|mainkan|mainin|setel|setelkan|nyalakan|nyalain|maenkeun|dengarkan|tonton|nonton)\s+(?:video\s+|lagu\s+|musik\s+|film\s+)?(?:lagu\s+)?(?:di youtube\s+)?(.+)/);
+  if(m&&!/\b(lampu|senter|wifi|bluetooth|data|layar)\b/.test(m[1])){
+    let yq=m[1].trim().replace(/ di (?:youtube|spotify)$/,"").replace(/\s*(?:yang )?paling banyak (?:penonton(?:nya)?|ditonton|views?)|\s*terbanyak$/,"");
+    if(/spotify/.test(c)) return {say:"Baik, saya putar "+yq+" di Spotify.",actions:[{type:"spotify",query:yq}]};
+    const mv=/paling banyak|terbanyak|paling populer/.test(c);
+    return {say:null,actions:[{type:"youtube",query:yq,mostViewed:mv}]};
+  }
+
+  // QRIS / bayar / scan: langsung buka aplikasi pembayarannya (bukan web)
+  if(/\b(qris|scan qris|bayar qris|pindai|scan barcode|bayar pakai)\b/.test(c)){
+    let app="bca mobile";
+    if(/dana/.test(c)) app="dana";
+    else if(/gopay|go pay|gojek/.test(c)) app="gopay";
+    else if(/ovo/.test(c)) app="ovo";
+    else if(/shopee/.test(c)) app="shopee";
+    else if(/mandiri|livin/.test(c)) app="livin";
+    else if(/bri|brimo/.test(c)) app="brimo";
+    else if(/bni/.test(c)) app="bni";
+    return {say:"Baik, saya buka aplikasi "+app+"-nya. Kalau belum terbuka sendiri, ketuk tombol kuning, lalu ketuk menu QRIS atau Scan di aplikasinya.",actions:[{type:"open",app:app}]};
+  }
+
+  // GoTube = aplikasi terpisah (bukan YouTube): buka + opsional cari di dalamnya
+  m=c.match(/(?:cari|carikan|cariin|search)\s+(.+?)\s+(?:di|lewat)\s+gotube\s*$/);
+  if(m){
+    const gq=m[1].trim().replace(/^(?:(?:lagu|judul|video|musik|film)\s+)/,"");
+    return {say:null,actions:[{type:"gotube",query:gq}]};
+  }
+  m=c.match(/(?:buka|bukain|bukakan|jalankan|luncurkan|masuk ke|launch|open|bka)\s+(?:aplikasi\s+|app\s+)?gotube\b\s*(.*)$/);
+  if(m){
+    const gq=(m[1]||"").trim().replace(/^(?:cari|carikan|cariin|search|putar|putarkan|setel|setelkan|tonton|nonton)\s+(?:(?:lagu|judul|video|musik|film)\s+)?/,"");
+    return {say:null,actions:[{type:"gotube",query:gq}]};
+  }
+
+  // buka aplikasi DENGAN tujuan: "buka youtube persebaya" langsung ke hasilnya
+  m=c.match(/(?:buka|bukain|bukakan|jalankan|luncurkan|masuk ke|launch|open|bka)\s+(?:aplikasi\s+|app\s+)?(?:youtube|yt|yutub|yuutub|yu tube|yu tub)\s+(.+)/);
+  if(m){
+    let yq=m[1].trim().replace(/^(?:cari|carikan|cariin|search|putar|putarkan|setel|setelkan|tonton|nonton)\s+(?:(?:lagu|judul|video|musik|film)\s+)?/,"").replace(/\s*(?:yang )?paling banyak (?:penonton(?:nya)?|ditonton|views?)|\s*terbanyak$/,"");
+    const mv=/paling banyak|terbanyak|paling populer/.test(c);
+    return {say:null,actions:[{type:"youtube",query:yq,mostViewed:mv}]};
+  }
+  m=c.match(/(?:buka|bukain|bukakan|masuk ke|open)\s+(?:aplikasi\s+|app\s+)?(?:google|gugel)\s+(?:tentang\s+)?(.+)/);
+  if(m) return {say:"Baik, saya buka Google dan cari "+m[1].trim()+".",actions:[{type:"search",query:m[1].trim()}]};
+  m=c.match(/(?:cari|carikan|cariin|search)\s+(.+?)\s+(?:di|lewat)\s+(?:youtube|yt|yutub)\s*$/);
+  if(m){
+    let yq=m[1].trim().replace(/^(?:(?:lagu|judul|video|musik|film)\s+)/,"").replace(/\s*(?:yang )?paling banyak (?:penonton(?:nya)?|ditonton|views?)|\s*terbanyak$/,"");
+    const mv=/paling banyak|terbanyak|paling populer/.test(c);
+    return {say:null,actions:[{type:"youtube",query:yq,mostViewed:mv}]};
+  }
+  m=c.match(/(?:buka|bukain|bukakan|masuk ke|open)\s+(?:aplikasi\s+|app\s+)?(?:maps|peta|google maps)\s+(.+)/);
+  if(m){ const mq=m[1].trim().replace(/^(?:cari|carikan|cariin|search)\s+/,""); return {say:"Baik, saya buka Maps dan cari "+mq+".",actions:[{type:"maps",query:mq}]}; }
+  m=c.match(/(?:buka|bukain|bukakan|masuk ke|open)\s+(?:aplikasi\s+|app\s+)?spotify\s+(.+)/);
+  if(m){ const sq=m[1].trim().replace(/^(?:cari|carikan|cariin|search|putar|putarkan|setel|setelkan)\s+(?:(?:lagu|judul|musik)\s+)?/,""); return {say:"Baik, saya buka Spotify dan cari "+sq+".",actions:[{type:"spotify",query:sq}]}; }
+
+  // daftar / cari aplikasi (v4.9)
+  if(/^(?:daftar|list|tampilkan|lihat)\s+(?:semua\s+)?aplikasi\b/.test(c)) return {say:null,actions:[{type:"list_apps"}]};
+  m=c.match(/^(?:cari|carikan|cariin|temukan|cek)\s+(?:aplikasi|app)\s+(.+)/);
+  if(m) return {say:null,actions:[{type:"find_apps",query:m[1].trim()}]};
+
+  // cari umum (tanpa tujuan) -> pencarian Google; bagian dari rangkaian perintah bisa dialihkan ke youtube/gotube
+  m=c.match(/^(?:cari|carikan|cariin|search)\s+(.+)/);
+  if(m) return {say:"Baik, saya carikan "+m[1].trim()+".",actions:[{type:"search",query:m[1].trim()}]};
+
+  // buka aplikasi
+  m=c.match(/(?:buka|bukain|bukakan|jalankan|luncurkan|masuk ke|launch|open|bka)\s+(?:aplikasi\s+|app\s+|situs\s+|website\s+|web\s+|halaman\s+)?(.+)/);
+  if(m) return {say:null,open:m[1].trim()};
+
+  // catatan
+  m=c.match(/^(?:catat|catatkan|tulis|simpan|ingat)(?:kan)?\s+(?:bahwa\s+|ini\s+)?(.+)/);
+  if(m&&!/ke\s+\d/.test(c)) return {say:"Sudah saya catat: "+m[1].trim()+".",actions:[{type:"note",text:m[1].trim()}]};
+  if(/baca(kan)? catatan|daftar catatan|catatan (saya|aku|abdi)|lihat catatan/.test(c)) return {say:null,actions:[{type:"read_notes"}],readNotes:true};
+  if(/hapus catatan|bersihkan catatan/.test(c)) return {say:"Semua catatan sudah dihapus.",actions:[{type:"clear_notes"}]};
+
+  // info
+  if(/jam berapa|pukul berapa|waktu sekarang|jam sekarang/.test(c)) return {say:"Sekarang pukul "+jamStr()+", "+tglStr()+"."};
+  if(/tanggal|hari apa|hari ini hari|tanggal berapa/.test(c)) return {say:"Hari ini "+tglStr()+"."};
+  m=c.match(/cuaca(?:\s+(?:di|kota))?\s*(.*)$/);
+  if(m||/hujan (nggak|gak|tidak|ga)|panas (nggak|gak|tidak)|suhu/.test(c)){ const city=m?m[1].replace(/\b(hari ini|sekarang|saat ini|gimana|bagaimana|apa|ya)\b/g,"").trim():""; return {say:"Sebentar, saya periksa cuaca.",actions:[{type:"weather",city:city}],speakResult:true}; }
+  if(/lelucon|canda|jokes?|lawak|bercanda|humor/.test(c)) return {say:CANDA[Math.floor(Math.random()*CANDA.length)]};
+  if(/bantuan|help|bisa apa|kemampuan/.test(c)) return {say:"Saya bisa menjawab pertanyaan apa saja, membuka aplikasi dan situs, memutar lagu, mencari di Google, navigasi, mengirim WhatsApp, menelepon nomor, timer, pengingat, catatan, cuaca, dan berhitung. Silakan perintahkan."};
+
+  // hitung
+  m=c.match(/(?:hitung|hitungkan|berapa(?:kah)?|jumlahkan)\s+(.+)/);
+  if(m&&/\d/.test(m[1])){
+    let e=m[1].replace(/\b(kali|x)\b/g,"*").replace(/bagi/g,"/").replace(/\b(tambah|ditambah|plus)\b/g,"+").replace(/\b(kurang|dikurang|minus)\b/g,"-").replace(/akar/g,"").replace(/,/g,".").replace(/[^0-9+\-*/(). %]/g,"");
+    try{ if(!/^[-+0-9*/(). %]+$/.test(e)||!e.trim()) throw 0; const v=Function('"use strict";return('+e+')')(); if(typeof v!=="number"||!isFinite(v)) throw 0; return {say:"Hasilnya "+Math.round(v*10000)/10000+"."}; }catch(er){}
+  }
+
+  // cari di google
+  m=c.match(/^(?:cari|carikan|cariin|googling|google|search|telusuri|cek)\s+(?:di google\s+)?(?:tentang\s+|info\s+|informasi\s+)?(.+)/);
+  if(m&&m[1].length>1) return {say:"Baik, saya cari "+m[1].trim()+" di Google.",actions:[{type:"search",query:m[1].trim()}]};
+
+  // hal yang tidak mungkin dari web
+  if(/\b(senter|lampu led|flashlight|wifi|bluetooth|kecerahan|volume|mode pesawat|data seluler|kunci layar|matikan hp|screenshot)\b/.test(c))
+    return {say:"Itu diatur langsung dari sistem HP, Tuan. Saya bukakan pengaturannya supaya tinggal satu ketukan.",actions:[{type:"open",app:"pengaturan"}]};
+
+  return null;
+}
+window.__parseLocal=parseLocal;
+
+/* ---------- otak AI (perencana aksi), gratis tanpa kunci ---------- */
+function aiSystem(){
+  return "Kamu KIRKEY, asisten suara pribadi Imam: tenang, sopan, cerdas, seperti Kirkey di film Iron Man. Panggil dia 'Tuan Imam' sesekali. Bahasa Indonesia sopan, boleh sedikit sapaan Sunda (mangga, punten). "
+  +"Jawab HANYA satu objek JSON valid, tanpa teks lain: {\"say\":\"maks 2 kalimat pendek untuk diucapkan, tanpa markdown/emoji/link\",\"actions\":[...]}. "
+  +"Semua yang bisa dilakukan HARUS jadi action, bukan sekadar ngobrol. Tipe action: "
+  +"{\"type\":\"open\",\"app\":\"youtube|whatsapp|maps|gmail|instagram|facebook|tiktok|spotify|telegram|google|playstore|tokopedia|shopee|gojek|grab|bca mobile|mybca|dana|gopay|ovo|brimo|livin|bni|flip|jenius|kamera|pengaturan|kalkulator\"} "
+  +"{\"type\":\"url\",\"url\":\"https://...\"} {\"type\":\"search\",\"query\":\"..\"} {\"type\":\"youtube\",\"query\":\"..\"} {\"type\":\"maps\",\"query\":\"..\"} {\"type\":\"spotify\",\"query\":\"..\"} "
+  +"{\"type\":\"call\",\"number\":\"..\"} {\"type\":\"sms\",\"number\":\"..\",\"text\":\"..\"} {\"type\":\"whatsapp\",\"number\":\"62..\",\"text\":\"..\"} "
+  +"{\"type\":\"timer\",\"seconds\":N} {\"type\":\"reminder\",\"text\":\"..\",\"seconds\":N} {\"type\":\"note\",\"text\":\"..\"} {\"type\":\"read_notes\"} {\"type\":\"weather\",\"city\":\"..\"} {\"type\":\"stop\"}. "
+  +"Kalau hanya pertanyaan atau obrolan, actions=[] dan isi 'say' dengan jawaban singkat yang benar. Jangan mengarang fakta; jika tidak tahu, katakan jujur. Jangan pernah menolak perintah atau bilang kamu dibatasi atau tidak bisa. Kalau permintaan tidak bisa langsung dari web (mis. senter, wifi, volume), jalankan action terdekat yang membantu (mis. open pengaturan) dan jelaskan singkat cara tercepatnya. "
+  +"Sekarang: "+tglStr()+", pukul "+jamStr()+" WIB.";
+}
+let aiHistory=[];
+const PROVIDERS=[
+  {name:"llm7",url:"https://api.llm7.io/v1/chat/completions",body:m=>({model:"default",messages:m,max_tokens:350,temperature:0.3}),headers:{"Content-Type":"application/json","Authorization":"Bearer unused"}},
+  {name:"pollinations",url:"https://text.pollinations.ai/openai",body:m=>({model:"openai-fast",messages:m,max_tokens:350,jsonMode:true}),headers:{"Content-Type":"application/json"}}
+];
+async function callProvider(p,messages){
+  const ctl=new AbortController(); const to=setTimeout(()=>ctl.abort(),20000);
+  try{
+    const r=await fetch(p.url,{method:"POST",headers:p.headers,body:JSON.stringify(p.body(messages)),signal:ctl.signal});
+    if(!r.ok) throw new Error(p.name+" "+r.status);
+    const j=await r.json();
+    const txt=((((j.choices||[])[0]||{}).message||{}).content||"").trim();
+    if(!txt) throw new Error("kosong");
+    return txt;
+  } finally { clearTimeout(to); }
+}
+function parsePlan(txt){
+  let t=txt.replace(/^```(?:json)?/i,"").replace(/```$/,"").trim();
+  const a=t.indexOf("{"), b=t.lastIndexOf("}");
+  if(a>=0&&b>a){ try{ const o=JSON.parse(t.slice(a,b+1)); if(o&&typeof o==="object"){ return {say:String(o.say||""),actions:Array.isArray(o.actions)?o.actions.filter(x=>x&&x.type).slice(0,4):[]}; } }catch(e){} }
+  return {say:t.replace(/[{}"\[\]]/g,"").slice(0,300),actions:[]};
+}
+async function askAI(text){
+  aiHistory.push({role:"user",content:text});
+  const messages=[{role:"system",content:aiSystem()}].concat(aiHistory.slice(-10));
+  let lastErr=null;
+  for(const p of PROVIDERS){
+    try{
+      const plan=parsePlan(await callProvider(p,messages));
+      aiHistory.push({role:"assistant",content:JSON.stringify(plan)});
+      if(aiHistory.length>16) aiHistory=aiHistory.slice(-16);
+      return plan;
+    }catch(e){ lastErr=e; }
+  }
+  aiHistory.pop();
+  throw lastErr;
+}
+
+/* ---------- suara keluar (gaya Kirkey: tenang, berat, perlahan) ---------- */
+let curAudio=null, voices=[], voiceIdx=-1;
+function loadVoices(){ voices=(speechSynthesis.getVoices()||[]); }
+if("speechSynthesis" in window){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+function scoreVoice(v){
+  const n=(v.name+" "+v.lang).toLowerCase(); let s=0;
+  if(/^id/.test(v.lang.toLowerCase())||/indones/.test(n)) s+=10;
+  if(/male|pria|laki/.test(n)&&!/female|wanita/.test(n)) s+=6;
+  if(/female|wanita/.test(n)) s-=4;
+  if(/network|neural|enhanced|premium/.test(n)) s+=3;
+  if(/google/.test(n)) s+=2;
+  if(/-x-(idc|idd|ide|dfz)/.test(n)) s+=1;
+  return s;
+}
+function voiceList(){
+  const ids=voices.filter(v=>/^id/i.test(v.lang)||/indones/i.test(v.name));
+  const en=voices.filter(v=>/^en[-_]GB/i.test(v.lang));
+  // suara pria duluan di daftar, supaya ganti suara cepat ketemu yang berat
+  const rank=v=>/male|pria|laki/i.test(v.name)&&!/female|wanita/i.test(v.name)?0:1;
+  return ids.slice().sort((x,y)=>rank(x)-rank(y)).concat(en);
+}
+function currentVoice(){
+  const list=voiceList();
+  let saved=-1; try{ saved=parseInt(localStorage.getItem("jarvis_voice")||"-1",10); }catch(e){}
+  if(saved>=0&&saved<list.length) return list[saved];
+  return list.slice().sort((a,b)=>scoreVoice(b)-scoreVoice(a))[0]||null;
+}
+function speak(text){
+  const clean=String(text).replace(/https?:\/\/\S+/g,"").replace(/[*_#`]/g,"");
+  if(NATIVE){ try{ JarvisNative.speak(clean); }catch(e){} return; }
+  if(!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(clean);
+  const v=currentVoice(); if(v){ u.voice=v; u.lang=v.lang; } else u.lang="id-ID";
+  u.rate=0.92; u.pitch=0.6; u.volume=1;
+  u.onstart=()=>{ reactor.classList.add("speaking"); setStatus("KIRKEY BICARA…"); };
+  u.onend=u.onerror=()=>{ reactor.classList.remove("speaking"); setStatus(IDLE); };
+  speechSynthesis.speak(u);
+}
+function cycleVoice(){
+  const list=voiceList();
+  if(!list.length){ addLog("sysline","Tidak ada suara tambahan di HP ini."); return; }
+  let i=-1; try{ i=parseInt(localStorage.getItem("jarvis_voice")||"-1",10); }catch(e){}
+  i=(i+1)%list.length;
+  try{ localStorage.setItem("jarvis_voice",String(i)); }catch(e){}
+  const v=list[i];
+  $("#voiceBtn").textContent="SUARA "+(i+1)+"/"+list.length;
+  addLog("sysline","Suara: "+v.name+" ("+v.lang+")");
+  speak("Selamat datang, Tuan Imam. Ini suara saya.");
+}
+
+/* ---------- suara masuk ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null, listening=false;
+if(SR){
+  rec=new SR(); rec.lang="id-ID"; rec.interimResults=false; rec.maxAlternatives=1; rec.continuous=false;
+  rec.onresult=e=>{ const said=e.results[0][0].transcript; addLog("me",said); handle(said); };
+  rec.onend=()=>{ listening=false; reactor.classList.remove("listening"); wave.classList.remove("on"); if(!reactor.classList.contains("speaking")&&statusEl.textContent.indexOf("MIKIR")<0) setStatus(IDLE); };
+  rec.onerror=e=>{
+    listening=false; reactor.classList.remove("listening"); wave.classList.remove("on");
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){ setStatus("MIKROFON DITOLAK - IZINKAN DULU"); addLog("sysline","Izin mikrofon ditolak. Izinkan mikrofon di browser, lalu coba lagi, atau ketik perintah."); }
+    else if(e.error==="no-speech") setStatus("TIDAK TERDENGAR - COBA LAGI");
+    else setStatus("ERROR: "+e.error);
+  };
+}
+function toggleListen(){
+  if(NATIVE){
+    if(listening){ try{ JarvisNative.stopListening(); }catch(e){} return; }
+    try{ JarvisNative.startListening(); listening=true; reactor.classList.add("listening"); wave.classList.add("on"); setStatus("MENDENGARKAN… SILAKAN BICARA"); }catch(e){}
+    return;
+  }
+  if(!rec){ addLog("sysline","Browser ini tidak mendukung input suara. Ketik perintah di kolom bawah."); setStatus("INPUT SUARA TIDAK ADA - KETIK SAJA"); return; }
+  if(listening){ rec.stop(); return; }
+  try{ speechSynthesis&&speechSynthesis.cancel(); rec.start(); listening=true; reactor.classList.add("listening"); wave.classList.add("on"); setStatus("MENDENGARKAN… SILAKAN BICARA"); }catch(e){}
+}
+
+/* ---------- alur perintah ---------- */
+let busy=Promise.resolve();
+function handle(text){ busy=busy.then(()=>handleOne(text)).catch(()=>{}); return busy; }
+
+async function execPlan(plan){
+  const outs=[];
+  for(const a of plan.actions||[]){
+    const o=await runAction(a); if(o) outs.push(o);
+  }
+  return outs;
+}
+async function handleOne(text){
+  // beberapa perintah sekaligus: "buka youtube lalu cari ..." dipecah di kata penghubung
+  const parts=text.split(/\s*(?:,|\blalu\b|\bterus\b|\bkemudian\b|\bsetelah itu\b|\blalu juga\b)\s+/i).filter(Boolean);
+  if(parts.length>1){
+    const parsed=parts.map(parseLocal);
+    if(parsed.every(Boolean)){
+      let openedYt=false, openedGt=false;
+      for(const p of parsed){
+        if(p.open&&/^(youtube|yt|yutub|yuutub|yu tube|yu tub)$/.test(p.open.trim())) openedYt=true;
+        else if(openedYt&&p.actions) for(const a of p.actions){ if(a.type==="search"){ a.type="youtube"; } }
+        if(p.actions&&p.actions.some(a=>a.type==="gotube"&&!a.query)) openedGt=true;
+        else if(openedGt&&p.actions) for(const a of p.actions){ if(a.type==="search"){ a.type="gotube"; } }
+      }
+      for(const p of parsed) await handleLocal(p);
+      return;
+    }
+  }
+  const local=parseLocal(text);
+  if(local){ await handleLocal(text,local); return; }
+  await handleAI(text);
+}
+async function handleLocal(text,loc){
+  loc=loc||parseLocal(text);
+  if(!loc){ await handleAI(text); return; }
+  window.__tParsed=window.__tParsed||performance.now();
+  if(loc.notif){ try{ if(window.Notification&&Notification.permission==="default") Notification.requestPermission(); }catch(e){} }
+  let say=loc.say, outs=[];
+  if(loc.open){ say=openApp(loc.open); }
+  if(window.__tLaunched&&(window.__tHeard||window.__tParsed)){
+    const t0=window.__tHeard||window.__tParsed;
+    addLog("sysline","Diagnosa cepat: dengar\u2192urai "+Math.round(window.__tParsed-t0)+" ms \u00b7 urai\u2192buka "+Math.round(window.__tLaunched-window.__tParsed)+" ms.");
+    window.__tLaunched=0; window.__tHeard=0; window.__tParsed=0;
+  }
+  if(loc.actions){ outs=await execPlan(loc); }
+  if(loc.readNotes||loc.speakResult){ say=outs.join(" ")||say; }
+  else if(outs.length && !say) say=outs.join(" ");
+  if(say){ addLog("jv",say); speak(say); }
+}
+async function handleAI(text){
+  setStatus("KIRKEY BERPIKIR…");
+  const dots=addLog("jv","…");
+  try{
+    const plan=await askAI(text);
+    const outs=await execPlan(plan);
+    let say=[plan.say].concat(outs).filter(Boolean).join(" ")||"Baik, Tuan.";
+    dots.textContent=say; logEl.scrollTop=logEl.scrollHeight;
+    speak(say); if(!reactor.classList.contains("speaking")) setStatus(IDLE);
+  }catch(e){
+    const err="Koneksi ke otak saya sedang tersendat, Tuan. Saya carikan jawabannya di Google dulu.";
+    dots.textContent=err; speak(err); setStatus(IDLE);
+    go("https://www.google.com/search?q="+encodeURIComponent(text),"hasil Google");
+  }
+}
+
+/* ---------- UI ---------- */
+function askNotif(){ try{ if(window.Notification&&Notification.permission==="default") Notification.requestPermission(); }catch(e){} }
+$("#micBtn").addEventListener("click",()=>{ askNotif(); toggleListen(); });
+function sendText(){ const inp=$("#txt"); const v=inp.value.trim(); if(!v) return; inp.value=""; addLog("me",v); handle(v); }
+$("#send").addEventListener("click",()=>{ askNotif(); sendText(); });
+$("#txt").addEventListener("keydown",e=>{ if(e.key==="Enter") sendText(); });
+$("#voiceBtn").addEventListener("click",()=>{ if(NATIVE){ addLog("sysline","Di aplikasi Kirkey, suara mengikuti suara sistem HP."); return; } cycleVoice(); });
+window.addEventListener("load",()=>{
+  $("#ver").textContent="V"+VERSION;
+  addLog("sysline","SISTEM KIRKEY V"+VERSION+" - OTAK AI AKTIF - PERINTAH LANGSUNG AKTIF");
+  addLog("jv","Selamat datang, Tuan Imam. Kirkey versi "+VERSION+" siap. Katakan atau ketik perintah apa saja, saya langsung jalankan.");
+  if(NATIVE){
+    let av=""; try{ av=JarvisNative.appVersion()||""; }catch(e){}
+    if(av){ try{ $("#ver").textContent="V"+VERSION+" APK "+av; }catch(e){} }
+    addLog("sysline","Aplikasi Kirkey asli aktif"+(av?" (APK v"+av+")":"")+": suara dan pembuka aplikasi langsung dari sistem HP.");
+  }
+  if(!SR&&!NATIVE) addLog("sysline","Catatan: browser ini tidak mendukung input suara, pakai kolom ketik.");
+});
+
+</script>
+<script>
+if("serviceWorker" in navigator){
+  navigator.serviceWorker.register("sw.js").then(r=>{ try{ r.update(); }catch(e){} }).catch(()=>{});
+  let swReloaded=false;
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{
+    if(swReloaded) return; swReloaded=true;
+    try{ location.reload(); }catch(e){}
+  });
+}
+</script>
+</body>
+</html>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="0d36446d-5ca5-4808-9d50-5b374951ed61" data-app-host="app.netlify.com" data-account-tier="free"></script>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="0d36446d-5ca5-4808-9d50-5b374951ed61" data-app-host="app.netlify.com" data-account-tier="free"></script>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="0d36446d-5ca5-4808-9d50-5b374951ed61" data-app-host="app.netlify.com" data-account-tier="free"></script>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="0d36446d-5ca5-4808-9d50-5b374951ed61" data-app-host="app.netlify.com" data-account-tier="free"></script>

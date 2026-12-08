@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>KIRKEY DL v1.0</title>
+<style>
+  :root{ --bg:#02110b; --panel:#071f14; --line:#0f3a24; --grn:#3dff8e; --amb:#ffc857; --txt:#d8ffe9; --dim:#6fae8c; }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:system-ui,Roboto,sans-serif;min-height:100vh;padding:14px}
+  .hud{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:linear-gradient(180deg,#04180f,#02110b);box-shadow:0 0 24px #0f3a2455 inset}
+  header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  h1{font-size:20px;letter-spacing:2px;color:var(--grn);text-shadow:0 0 12px #3dff8e55}
+  .ver{font-size:11px;color:var(--dim)}
+  .box{display:flex;gap:8px;margin-bottom:10px}
+  input[type=text]{flex:1;background:#03130c;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:12px;font-size:15px;outline:none}
+  input[type=text]:focus{border-color:var(--grn)}
+  button{background:var(--panel);border:1px solid var(--line);color:var(--grn);border-radius:10px;padding:12px 14px;font-size:14px;font-weight:600;cursor:pointer}
+  button:active{transform:scale(.97)}
+  button.primary{background:linear-gradient(180deg,#0c5f35,#083d23);border-color:#1d7a4a;color:#eafff3}
+  #status{font-size:13px;color:var(--amb);min-height:18px;margin:6px 2px}
+  #opts{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .opt{display:flex;justify-content:space-between;align-items:center;background:#03130c;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+  .opt b{color:var(--txt);font-weight:600}
+  .opt button{padding:8px 12px}
+  .dl{margin-top:10px;background:#03130c;border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+  .dl .nm{font-size:13px;word-break:break-all;margin-bottom:6px}
+  .bar{height:8px;background:#04180f;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#1d7a4a,var(--grn));transition:width .2s}
+  .dl .st{font-size:12px;color:var(--dim);margin-top:5px}
+  .dl.done .st{color:var(--grn)}
+  .dl.err .st{color:#ff6b6b}
+  .note{margin-top:14px;font-size:12px;color:var(--dim);line-height:1.5;border-top:1px dashed var(--line);padding-top:10px}
+  .share-hint{color:var(--amb)}
+</style>
+</head>
+<body>
+<div class="hud">
+  <header><h1>KIRKEY DL</h1><span class="ver">v1.0 · unduh apa saja</span></header>
+  <div class="box">
+    <input id="u" type="text" placeholder="Tempel link di sini (mp3, mp4, jpg, pdf, YouTube, TikTok…)" autocomplete="off">
+  </div>
+  <div class="box">
+    <button id="paste">📋 Tempel</button>
+    <button id="go" class="primary" style="flex:1">⬇ UNDUH</button>
+  </div>
+  <div id="status"></div>
+  <div id="opts"></div>
+  <div id="dls"></div>
+  <div class="note">
+    Bisa: link file langsung (mp3, mp4, jpg, png, pdf, zip, apk, dll), video YouTube, video & musik TikTok.<br>
+    <span class="share-hint">Trik: dari aplikasi YouTube/TikTok pilih Bagikan → Kirkey DL, link langsung terisi.</span><br>
+    File tersimpan di folder <b>Download/KirkeyDL</b>.
+  </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const hasBridge=()=>!!window.KirkeyDL;
+window.__cb=(name,arg)=>{
+  let a=arg; try{a=JSON.parse(arg)}catch(e){}
+  if(name==='onResolved')onResolved(a);
+  else if(name==='onShared'){ $('u').value=a; go(); }
+  else if(name==='onDlStart')setStatus('Mengunduh '+a+'…');
+  else if(name==='onDlProgress')onProg(a);
+  else if(name==='onDlDone')onDone(a);
+  else if(name==='onDlError')onErr(a);
+  else if(name==='onError')setStatus(a);
+};
+function setStatus(t){$('status').textContent=t||''}
+function fmt(n){if(n>1048576)return(n/1048576).toFixed(1)+' MB';if(n>1024)return Math.round(n/1024)+' KB';return n+' B'}
+let cur=null;
+function go(){
+  const url=$('u').value.trim();
+  if(!url){setStatus('Tempel link dulu.');return}
+  if(!hasBridge()){setStatus('Halaman ini jalan penuh di aplikasi Kirkey DL. Pasang aplikasinya dulu.');return}
+  $('opts').innerHTML=''; setStatus('Memeriksa link…');
+  KirkeyDL.start('resolve',url);
+}
+function onResolved(a){
+  if(!a){setStatus('Tidak ada jawaban.');return}
+  if(a.kind==='error'){setStatus(a.note||'Tidak bisa diproses.');return}
+  setStatus((a.note?a.note+' · ':'')+(a.title||''));
+  const box=$('opts'); box.innerHTML='';
+  (a.options||[]).forEach(o=>{
+    const d=document.createElement('div'); d.className='opt';
+    d.innerHTML='<b></b><button class="primary">Unduh</button>';
+    d.querySelector('b').textContent=o.label;
+    d.querySelector('button').onclick=()=>startDl(o);
+    box.appendChild(d);
+  });
+  if(a.autodl && a.options && a.options.length===1) startDl(a.options[0]);
+}
+function startDl(o){
+  cur=addDl(o.filename);
+  setStatus('Mengunduh…');
+  KirkeyDL.start('download',JSON.stringify({url:o.url,filename:o.filename}));
+}
+function addDl(name){
+  const d=document.createElement('div'); d.className='dl';
+  d.innerHTML='<div class="nm"></div><div class="bar"><i></i></div><div class="st">mulai…</div>';
+  d.querySelector('.nm').textContent=name;
+  $('dls').prepend(d); return d;
+}
+function onProg(a){
+  if(!cur)return;
+  const bar=cur.querySelector('.bar>i'), st=cur.querySelector('.st');
+  if(a.pct>=0){bar.style.width=a.pct+'%'; st.textContent=a.pct+'% · '+fmt(a.got)+' / '+fmt(a.total)}
+  else{st.textContent=fmt(a.got)+' terunduh…'}
+}
+function onDone(a){
+  if(!cur)return;
+  cur.classList.add('done');
+  cur.querySelector('.bar>i').style.width='100%';
+  cur.querySelector('.st').textContent='✔ Tersimpan di '+a.where+' ('+fmt(a.size)+')';
+  setStatus('Selesai: '+a.filename);
+  cur=null;
+}
+function onErr(a){
+  if(cur){cur.classList.add('err');cur.querySelector('.st').textContent='✖ '+a;cur=null}
+  setStatus(a);
+}
+$('go').onclick=go;
+$('paste').onclick=async()=>{
+  if(hasBridge()){const t=KirkeyDL.getClipboard(); if(t){$('u').value=t.trim(); go(); return}}
+  try{const t=await navigator.clipboard.readText(); if(t){$('u').value=t.trim(); go()}else setStatus('Papan klip kosong.')}
+  catch(e){setStatus('Tidak bisa membaca papan klip.')}
+};
+$('u').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+</script>
+</body>
+</html>
