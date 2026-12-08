@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>KIRKEY DL v1.1</title>
+<title>KIRKEY DL v1.2</title>
 <style>
   :root{ --bg:#02110b; --panel:#071f14; --line:#0f3a24; --grn:#3dff8e; --amb:#ffc857; --txt:#d8ffe9; --dim:#6fae8c; }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -36,7 +36,13 @@
 </head>
 <body>
 <div class="hud">
-  <header><h1>KIRKEY DL</h1><span class="ver">v1.1 · unduh apa saja</span></header>
+  <header>
+    <h1>KIRKEY DL</h1>
+    <div style="display:flex;align-items:center;gap:8px">
+      <span class="ver" style="font-size:12px;color:var(--grn)">v1.2 · unduh apa saja</span>
+      <button id="reload" title="Muat ulang" style="padding:6px 10px;font-size:13px">&#x21bb; Muat ulang</button>
+    </div>
+  </header>
   <div class="box">
     <input id="u" type="text" placeholder="Tempel link di sini (mp3, mp4, jpg, pdf, YouTube, TikTok…)" autocomplete="off">
   </div>
@@ -44,13 +50,19 @@
     <button id="paste">📋 Tempel</button>
     <button id="go" class="primary" style="flex:1">⬇ UNDUH</button>
   </div>
+  <div class="box" style="gap:6px">
+    <button id="cancel" style="flex:1;font-size:12px;padding:8px 4px">✖ Batal</button>
+    <button id="clear" style="flex:1;font-size:12px;padding:8px 4px">🧹 Bersihkan</button>
+    <button id="reload2" style="flex:1;font-size:12px;padding:8px 4px">&#x21bb; Segarkan</button>
+    <button id="sleep" style="flex:1;font-size:12px;padding:8px 4px">💤 Tidur</button>
+  </div>
   <div id="status"></div>
   <div id="opts"></div>
   <div id="dls"></div>
   <div class="note">
     Bisa: link file langsung (mp3, mp4, jpg, png, pdf, zip, apk, dll), video YouTube, video & musik TikTok.<br>
     <span class="share-hint">Trik: dari aplikasi YouTube/TikTok pilih Bagikan → Kirkey DL, link langsung terisi.</span><br>
-    File tersimpan di folder <b>Download/KirkeyDL</b>.
+    File tersimpan di folder <b>Download/KirkeyDL</b>.<br><span id="appver" style="color:var(--dim)">Aplikasi: …</span>
   </div>
 </div>
 <script>
@@ -120,6 +132,14 @@ function onErr(a){
   setStatus(a);
 }
 $('go').onclick=go;
+const doReload=()=>{ if(hasBridge()){KirkeyDL.reloadUi()} else {location.reload(true)} };
+$('reload').onclick=doReload;
+$('reload2').onclick=doReload;
+$('cancel').onclick=()=>{ if(hasBridge()){KirkeyDL.cancelDownload()} setStatus('Membatalkan…'); };
+$('clear').onclick=()=>{ $('u').value=''; $('opts').innerHTML=''; setStatus(''); };
+$('sleep').onclick=()=>{ if(hasBridge()){KirkeyDL.exitApp()} else {window.close()} };
+if(hasBridge()){ try{ $('appver').textContent='Aplikasi v'+KirkeyDL.getVersion()+' · com.kirkey.dl' }catch(e){} }
+else { $('appver').textContent='Mode browser — pasang aplikasi untuk YouTube/TikTok' }
 $('paste').onclick=async()=>{
   if(hasBridge()){const t=KirkeyDL.getClipboard(); if(t){$('u').value=t.trim(); go(); return}}
   try{const t=await navigator.clipboard.readText(); if(t){$('u').value=t.trim(); go()}else setStatus('Papan klip kosong.')}
