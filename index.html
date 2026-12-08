@@ -30,7 +30,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-<title>KIRKEY v5.4</title>
+<title>KIRKEY v5.5</title>
 <style>
   :root{
     --bg:#020b14;
@@ -252,7 +252,7 @@
 
 <script>
 "use strict";
-const VERSION = "5.4";
+const VERSION = "5.5";
 const $ = s => document.querySelector(s);
 const logEl = $("#log"), statusEl = $("#status"), reactor = $("#reactor"), wave = $("#wave");
 const IDLE = "TEKAN LINGKARAN UNTUK BICARA";
@@ -402,7 +402,12 @@ function alarmStop(){
 }
 function alarmVisible(){ const ov=document.getElementById("alarmOverlay"); return ov&&ov.style.display!=="none"; }
 window.addEventListener("popstate",()=>{ try{ if(alarmVisible()) alarmStop(); }catch(e){} });
-window.reminderFired=function(text){ try{ addLog("jv","Pengingat: "+text); speak("Pengingat. "+text); alarmShow(text); }catch(e){} };
+window.reminderFired=function(text){ try{
+  const d=new Date(), jam=d.getHours()+"."+String(d.getMinutes()).padStart(2,"0");
+  addLog("jv","Pengingat: "+text);
+  speak("Sekarang pukul "+jam+". Pengingat untuk Tuan Imam: "+text);
+  alarmShow(text);
+}catch(e){} };
 function fmtDur(ms){
   const s=Math.round(ms/1000);
   if(s<60) return s+" detik"; if(s<3600) return Math.round(s/60)+" menit";
