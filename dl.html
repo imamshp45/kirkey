@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>KIRKEY DL v1.3</title>
+<title>KIRKEY DL v1.4</title>
 <style>
   :root{ --bg:#02110b; --panel:#071f14; --line:#0f3a24; --grn:#3dff8e; --amb:#ffc857; --txt:#d8ffe9; --dim:#6fae8c; }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -39,7 +39,7 @@
   <header>
     <h1>KIRKEY DL</h1>
     <div style="display:flex;align-items:center;gap:8px">
-      <span class="ver" style="font-size:12px;color:var(--grn)">v1.3 · unduh apa saja</span>
+      <span class="ver" style="font-size:12px;color:var(--grn)">v1.4 · unduh apa saja</span>
       <button id="reload" title="Muat ulang" style="padding:6px 10px;font-size:13px">&#x21bb; Muat ulang</button>
     </div>
   </header>
@@ -60,7 +60,7 @@
   <div id="opts"></div>
   <div id="dls"></div>
   <div class="note">
-    Bisa: link file langsung (mp3, mp4, jpg, png, pdf, zip, apk, dll), video YouTube, video & musik TikTok. Audio YouTube = M4A (diputar semua HP, bisa dikirim WA sebagai audio); MP3 murni hanya dari TikTok.<br>
+    Bisa: link file langsung (mp3, mp4, jpg, png, pdf, zip, apk, dll), video YouTube, video & musik TikTok. Audio YouTube: pilih MP3 192kbps (dikonversi langsung di HP-mu, butuh 1-3 menit) atau M4A (lebih cepat, diputar semua HP). TikTok: MP3 & MP4 tanpa watermark.<br>
     <span class="share-hint">Trik: dari aplikasi YouTube/TikTok pilih Bagikan → Kirkey DL, link langsung terisi.</span><br>
     File tersimpan di folder <b>Download/KirkeyDL</b>.<br><span id="appver" style="color:var(--dim)">Aplikasi: …</span>
   </div>
@@ -74,6 +74,8 @@ window.__cb=(name,arg)=>{
   else if(name==='onShared'){ $('u').value=a; go(); }
   else if(name==='onDlStart')setStatus('Mengunduh '+a+'…');
   else if(name==='onDlProgress')onProg(a);
+  else if(name==='onConvStart')setStatus('Mengonversi ke MP3 di HP…');
+  else if(name==='onConvProgress')onConv(a);
   else if(name==='onDlDone')onDone(a);
   else if(name==='onDlError')onErr(a);
   else if(name==='onError')setStatus(a);
@@ -105,7 +107,7 @@ function onResolved(a){
 function startDl(o){
   cur=addDl(o.filename);
   setStatus('Mengunduh…');
-  KirkeyDL.start('download',JSON.stringify({url:o.url,filename:o.filename}));
+  KirkeyDL.start('download',JSON.stringify({url:o.url,filename:o.filename,ua:o.ua||'',mp3:!!o.mp3}));
 }
 function addDl(name){
   const d=document.createElement('div'); d.className='dl';
@@ -118,6 +120,11 @@ function onProg(a){
   const bar=cur.querySelector('.bar>i'), st=cur.querySelector('.st');
   if(a.pct>=0){bar.style.width=a.pct+'%'; st.textContent=a.pct+'% · '+fmt(a.got)+' / '+fmt(a.total)}
   else{st.textContent=fmt(a.got)+' terunduh…'}
+}
+function onConv(a){
+  if(!cur)return;
+  const bar=cur.querySelector('.bar>i'), st=cur.querySelector('.st');
+  bar.style.width=a.pct+'%'; st.textContent='Mengonversi ke MP3… '+a.pct+'%';
 }
 function onDone(a){
   if(!cur)return;
