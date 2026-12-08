@@ -30,7 +30,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-<title>KIRKEY v5.5</title>
+<title>KIRKEY v5.6</title>
 <style>
   :root{
     --bg:#020b14;
@@ -252,7 +252,7 @@
 
 <script>
 "use strict";
-const VERSION = "5.5";
+const VERSION = "5.6";
 const $ = s => document.querySelector(s);
 const logEl = $("#log"), statusEl = $("#status"), reactor = $("#reactor"), wave = $("#wave");
 const IDLE = "TEKAN LINGKARAN UNTUK BICARA";
@@ -802,9 +802,16 @@ function parseLocal(raw){
   if(/terima kasih|hatur nuhun|makasih|nuhun/.test(c)) return {say:"Sama-sama, Tuan. Dengan senang hati."};
   if(/versi|version/.test(c)&&/jarvis|kamu|sistem|berapa|apa/.test(c)) return {say:"Saya Kirkey versi "+VERSION+"."};
 
+  // tes alarm: pengingat asli 1 menit ke depan
+  if(/tes alarm (1 |satu )?(menit|lagi)|tes pengingat/.test(c)) return {say:"Baik, tes alarm saya pasang 1 menit dari sekarang. Tutup aplikasinya dan tunggu ya, Tuan — harusnya layar alarm merah-biru muncul sambil bersuara.",actions:[{type:"reminder",text:"Tes alarm Kirkey",seconds:60}],notif:true};
   // sirine / mode alarm manual
-  if(/\b(sirine|sirene)\b|tes alarm|bunyikan alarm|mode alarm|alarm manual/.test(c)) return {say:"Mode alarm aktif, Tuan. Ketuk STOP untuk mematikan.",actions:[{type:"siren"}]};
+  if(/\b(sirine|sirene)\b|bunyikan alarm|mode alarm|alarm manual|tes sirine/.test(c)) return {say:"Mode alarm aktif, Tuan. Ketuk STOP untuk mematikan.",actions:[{type:"siren"}]};
   // riwayat / memori
+  if(/^(izin|ijin|atur|setting|pengaturan) (alarm|pengingat)|^izin alarm|perbaiki alarm/.test(c)){
+    if(!NATIVE) return {say:"Pengaturan izin alarm hanya ada di aplikasi Kirkey di HP, Tuan."};
+    try{ if(window.__permPanel&&window.__permPanel()) return {say:"Ini panel izinnya, Tuan. Ketuk PERBAIKI di tiap baris, lalu kembali ke sini."}; }catch(e){}
+    return {say:"Semua izin alarm sudah aktif, Tuan. Alarm siap bunyi tepat waktu."};
+  }
   if(/hapus (semua )?riwayat|bersihkan riwayat/.test(c)){ try{ localStorage.removeItem("jarvis_history"); }catch(e){} return {say:"Riwayat perintah sudah saya hapus."}; }
   if(/^(riwayat|history|histori)\b|riwayat perintah|perintah apa saja yang (sudah|pernah)/.test(c)){
     const h=getHist();
@@ -1197,6 +1204,7 @@ if(location.hash.indexOf("selftest")>=0){ try{
   const r5=parseLocal("tes sirine"); out.push("E:"+(r5&&r5.actions?r5.actions[0].type:"-"));
   const r6=parseLocal("riwayat"); out.push("F:"+r6.say);
   const r7=parseLocal("alarm 5 menit"); out.push("G:"+(r7&&r7.actions?r7.actions[0].type+"~"+r7.actions[0].seconds:"-"));
+  const r8=parseLocal("tes alarm 1 menit"); out.push("K:"+(r8&&r8.actions?r8.actions[0].type+"~"+r8.actions[0].seconds:"-"));
   document.title=out.join(" | ");
 }catch(e){ document.title="ERR "+e; } }
 
@@ -1241,6 +1249,58 @@ try{
     ["touchstart","pointerdown","click"].forEach(ev=>ovEl.addEventListener(ev,tapH,{passive:false}));
   }
   if(/alarm/.test(location.hash||"")) setTimeout(()=>alarmShow("PENGINGAT"),800);
+
+  /* ---------- v5.6: penyiapan izin alarm ---------- */
+  const PERMS=[
+    ["notif","Notifikasi","agar alarm tampil & berbunyi"],
+    ["exact","Alarm presisi (SCHEDULE_EXACT_ALARM)","agar alarm tepat waktu"],
+    ["fsi","Layar penuh di atas aplikasi lain","agar layar alarm langsung muncul"],
+    ["battery","Kecualikan dari penghemat baterai","agar XOS tidak mematikan alarm"],
+    ["overlay","Tampil di atas aplikasi lain (cadangan)","jalur cadangan bila layar penuh diblokir"],
+  ];
+  function permPanel(){
+    let st={};
+    try{ st=JSON.parse(JarvisNative.permStatus()||"{}"); }catch(e){}
+    const missing=PERMS.filter(p=>st[p[0]]===false);
+    let el=document.getElementById("permPanel");
+    if(el) el.remove();
+    if(!missing.length) return false;
+    el=document.createElement("div");
+    el.id="permPanel";
+    el.style.cssText="border:2px solid #ffb300;border-radius:10px;padding:10px;margin:8px 0;background:rgba(60,40,0,.5);font-size:12px";
+    let htm="<b style='color:#ffb300'>⚠ Alarm belum dijamin bunyi. Izin yang belum aktif:</b><br>";
+    missing.forEach(p=>{
+      htm+="<div style='display:flex;justify-content:space-between;align-items:center;margin-top:6px;gap:6px'>"
+        +"<span>• "+p[1]+"<br><span style='color:var(--dim);font-size:10px'>"+p[2]+"</span></span>"
+        +"<button data-perm='"+p[0]+"' style='padding:6px 10px;font-size:11px'>PERBAIKI</button></div>";
+    });
+    htm+="<div style='margin-top:8px;color:var(--dim);font-size:10px'>Di HP Infinix, buka juga Phone Master → mulai-otomatis (autostart) untuk Kirkey.</div>"
+      +"<button data-perm='autostart' style='margin-top:6px;padding:6px 10px;font-size:11px'>BUKA AUTOSTART XOS</button> "
+      +"<button id='permClose' style='margin-top:6px;padding:6px 10px;font-size:11px'>TUTUP</button>";
+    el.innerHTML=htm;
+    el.querySelectorAll("button[data-perm]").forEach(b=>{
+      b.onclick=()=>{ try{ JarvisNative.openPermSettings(b.dataset.perm); }catch(e){} };
+    });
+    el.querySelector("#permClose").onclick=()=>el.remove();
+    const log=document.getElementById("log");
+    log.parentNode.insertBefore(el, log.nextSibling);
+    return true;
+  }
+  if(NATIVE){
+    if(typeof JarvisNative.permStatus==="function"){
+      setTimeout(()=>{
+        try{
+          if(permPanel()) addLog("sysline","Beberapa izin alarm belum aktif — ketuk PERBAIKI di panel kuning. Ketik 'izin alarm' untuk membuka lagi.");
+        }catch(e){}
+      },1200);
+    } else if(typeof JarvisNative.setReminder!=="function"){
+      setTimeout(()=>{
+        addLog("sysline","Aplikasi Kirkey di HP ini versi lama: alarm asli belum ada. Pasang APK terbaru: https://imamshp45.github.io/kirkey/jarvis-v56.apk");
+        addLink("⬇ Pasang Kirkey V5.6 (alarm asli)","https://imamshp45.github.io/kirkey/jarvis-v56.apk");
+      },1200);
+    }
+  }
+  window.__permPanel=permPanel;
   if(location.hash.indexOf("selftest")>=0){ try{
     alarmShow("T");
     document.getElementById("alarmStopBtn").dispatchEvent(new Event("touchstart",{bubbles:true,cancelable:true}));
