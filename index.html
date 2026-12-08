@@ -30,7 +30,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-<title>KIRKEY v5.3</title>
+<title>KIRKEY v5.4</title>
 <style>
   :root{
     --bg:#020b14;
@@ -228,9 +228,31 @@
   </div>
 </main>
 
+<style>
+@keyframes kbPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.09)}}
+@keyframes kbShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+@keyframes kbSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.kbDanger{font-size:52px;font-weight:900;letter-spacing:5px;color:#fff;text-shadow:0 0 20px rgba(0,0,0,.9),0 5px 0 #7a0000;animation:kbPulse 1s ease-in-out infinite,kbShake .5s linear infinite}
+.kbStripes{height:26px;width:100%;background:repeating-linear-gradient(45deg,#ffd400 0 24px,#151515 24px 48px)}
+.kbRadar{width:140px;height:140px;border-radius:50%;border:3px solid rgba(255,255,255,.85);position:relative;overflow:hidden;background:rgba(0,0,0,.28);box-shadow:0 0 18px rgba(0,0,0,.5) inset}
+.kbRadar:before{content:'';position:absolute;inset:0;background:conic-gradient(from 0deg,rgba(255,255,255,.75),transparent 70deg,transparent);animation:kbSpin 2.4s linear infinite}
+.kbRadar:after{content:'';position:absolute;inset:26%;border-radius:50%;border:2px solid rgba(255,255,255,.45)}
+.kbRadarMid{position:absolute;inset:46%;border-radius:50%;background:#fff;box-shadow:0 0 12px #fff}
+</style>
+<div id="alarmOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(170,0,0,.93);flex-direction:column;align-items:center;justify-content:space-between;text-align:center">
+  <div class="kbStripes"></div>
+  <div style="display:flex;flex-direction:column;align-items:center;gap:14px;padding:0 22px">
+    <div class="kbDanger">&#9888; DANGER &#9888;</div>
+    <div class="kbRadar"><div class="kbRadarMid"></div></div>
+    <div id="alarmText" style="font-size:18px;font-weight:bold;color:#fff;max-width:92%;background:rgba(0,0,0,.55);padding:8px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.5)">PENGINGAT</div>
+    <button id="alarmStopBtn" type="button" ontouchstart="try{alarmStop()}catch(e){}" onclick="try{alarmStop()}catch(e){}" style="font-size:24px;padding:18px 64px;border-radius:14px;border:4px solid #fff;background:#000;color:#fff;font-weight:900;cursor:pointer;box-shadow:0 0 26px rgba(255,255,255,.65);letter-spacing:2px">STOP</button>
+    <div style="font-size:10px;color:#ffe;max-width:330px">Perhatian: layar berkedip merah/biru perlahan. Penderita epilepsi fotosensitif sebaiknya tidak menatap layar, langsung ketuk STOP.</div>
+  </div>
+  <div class="kbStripes"></div>
+
 <script>
 "use strict";
-const VERSION = "5.3";
+const VERSION = "5.4";
 const $ = s => document.querySelector(s);
 const logEl = $("#log"), statusEl = $("#status"), reactor = $("#reactor"), wave = $("#wave");
 const IDLE = "TEKAN LINGKARAN UNTUK BICARA";
@@ -346,12 +368,15 @@ function addHist(cmd,reply){
     while(h.length>100) h.shift(); localStorage.setItem("jarvis_history",JSON.stringify(h)); }catch(e){}
 }
 /* ---------- mode sirine / alarm ---------- */
-let alarmCtx=null, alarmOsc=null, alarmGain=null, alarmTimer=null, alarmFlash=null;
+let alarmCtx=null, alarmOsc=null, alarmGain=null, alarmTimer=null, alarmFlash=null, alarmAuto=null, alarmShownAt=0;
 function alarmShow(text){
   try{
     const ov=document.getElementById("alarmOverlay"); if(!ov) return;
     document.getElementById("alarmText").textContent=text||"PENGINGAT";
-    ov.style.display="flex";
+    ov.style.display="flex"; alarmShownAt=Date.now();
+    clearTimeout(alarmAuto);
+    alarmAuto=setTimeout(()=>{ alarmStop(); try{addLog("sysline","Alarm berhenti otomatis setelah 60 detik.");}catch(e){} },60000);
+    try{ history.pushState({kbAlarm:1},""); }catch(e){}
     try{
       if(!alarmCtx) alarmCtx=new (window.AudioContext||window.webkitAudioContext)();
       if(alarmCtx.state==="suspended") alarmCtx.resume();
@@ -364,15 +389,19 @@ function alarmShow(text){
       }
     }catch(e){}
     let red=false; clearInterval(alarmFlash);
-    alarmFlash=setInterval(()=>{ red=!red; ov.style.background=red?"rgba(200,0,0,.82)":"rgba(0,40,200,.82)"; },500);
+    alarmFlash=setInterval(()=>{ red=!red; ov.style.background=red?"rgba(170,0,0,.93)":"rgba(0,22,160,.93)"; },500);
     addLog("sysline","MODE ALARM AKTIF - ketuk STOP untuk mematikan.");
   }catch(e){}
 }
 function alarmStop(){
-  clearInterval(alarmFlash); clearInterval(alarmTimer);
+  clearInterval(alarmFlash); clearInterval(alarmTimer); clearTimeout(alarmAuto);
   try{ if(alarmOsc){ alarmOsc.stop(); alarmOsc.disconnect(); alarmOsc=null; } }catch(e){}
+  try{ if(alarmCtx&&alarmCtx.state==="running") alarmCtx.suspend(); }catch(e){}
   const ov=document.getElementById("alarmOverlay"); if(ov) ov.style.display="none";
+  try{ if(navigator.vibrate) navigator.vibrate(0); }catch(e){}
 }
+function alarmVisible(){ const ov=document.getElementById("alarmOverlay"); return ov&&ov.style.display!=="none"; }
+window.addEventListener("popstate",()=>{ try{ if(alarmVisible()) alarmStop(); }catch(e){} });
 window.reminderFired=function(text){ try{ addLog("jv","Pengingat: "+text); speak("Pengingat. "+text); alarmShow(text); }catch(e){} };
 function fmtDur(ms){
   const s=Math.round(ms/1000);
@@ -1196,8 +1225,28 @@ try{
   document.getElementById("btnSegar").onclick=doSegar;
   document.getElementById("btnTidur").onclick=doTidur;
   const bs=document.getElementById("btnSirine"); if(bs) bs.onclick=()=>alarmShow("SIRINE MANUAL");
-  const as=document.getElementById("alarmStopBtn"); if(as) as.onclick=alarmStop;
+  const as=document.getElementById("alarmStopBtn");
+  if(as){
+    const stopH=e=>{ try{e.preventDefault();e.stopPropagation();}catch(_){} alarmStop(); };
+    ["touchstart","pointerdown","mousedown","click"].forEach(ev=>as.addEventListener(ev,stopH,{passive:false,capture:true}));
+  }
+  const ovEl=document.getElementById("alarmOverlay");
+  if(ovEl){
+    const tapH=e=>{ if(Date.now()-alarmShownAt>1200){ try{e.preventDefault();}catch(_){} alarmStop(); } };
+    ["touchstart","pointerdown","click"].forEach(ev=>ovEl.addEventListener(ev,tapH,{passive:false}));
+  }
   if(/alarm/.test(location.hash||"")) setTimeout(()=>alarmShow("PENGINGAT"),800);
+  if(location.hash.indexOf("selftest")>=0){ try{
+    alarmShow("T");
+    document.getElementById("alarmStopBtn").dispatchEvent(new Event("touchstart",{bubbles:true,cancelable:true}));
+    const h=document.getElementById("alarmOverlay").style.display==="none"?"stop-ok":"stop-GAGAL";
+    alarmShow("T2"); alarmShownAt=Date.now()-2000;
+    document.getElementById("alarmOverlay").dispatchEvent(new Event("click",{bubbles:true,cancelable:true}));
+    const i2=document.getElementById("alarmOverlay").style.display==="none"?"tap-ok":"tap-GAGAL";
+    alarmShow("T3"); window.dispatchEvent(new Event("popstate"));
+    const j=document.getElementById("alarmOverlay").style.display==="none"?"back-ok":"back-GAGAL";
+    document.title+=" | H:"+h+" I:"+i2+" J:"+j;
+  }catch(e){ document.title+=" | ERR2:"+e.message; } }
 }catch(e){}
 
 navigator.serviceWorker.register("sw.js").then(r=>{ try{ r.update(); }catch(e){} }).catch(()=>{});
@@ -1209,11 +1258,6 @@ navigator.serviceWorker.register("sw.js").then(r=>{ try{ r.update(); }catch(e){}
 }
 </script>
 
-<div id="alarmOverlay" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(200,0,0,.82);flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px">
-  <div style="font-size:44px">&#128680;</div>
-  <div id="alarmText" style="font-size:18px;font-weight:bold;color:#fff;max-width:90%">PENGINGAT</div>
-  <button id="alarmStopBtn" type="button" style="font-size:22px;padding:16px 44px;border-radius:12px;border:3px solid #fff;background:#000;color:#fff;font-weight:bold;cursor:pointer">STOP</button>
-  <div style="font-size:10px;color:#ffe;max-width:330px">Perhatian: layar berkedip merah/biru perlahan. Penderita epilepsi fotosensitif sebaiknya tidak menatap layar, langsung ketuk STOP.</div>
 </div>
 </body>
 </html>
