@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>KIRKEY ARENA v1.0</title>
+<style>
+  :root{ --bg:#07130c; --panel:#0e2a1a; --line:#1d5232; --grn:#3dff8e; --red:#ff5f6b; --blu:#4db2ff; --amb:#ffc857; --txt:#e2ffe f; }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;overflow:hidden;background:#07130c;color:#e2ffef;font-family:system-ui,Roboto,sans-serif;user-select:none}
+  #game{position:fixed;inset:0}
+  canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+  #menu{position:absolute;inset:0;background:linear-gradient(180deg,#07130c,#0c2417);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:14px;z-index:5;overflow-y:auto}
+  #menu h1{font-size:30px;letter-spacing:3px;color:var(--grn);text-shadow:0 0 16px #3dff8e66}
+  #menu .sub{color:#8fd4ab;font-size:13px;margin-bottom:4px}
+  #heroes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-width:900px}
+  .hero{width:150px;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:10px;text-align:center;cursor:pointer}
+  .hero:active{transform:scale(.96)}
+  .hero .ava{width:54px;height:54px;border-radius:50%;margin:0 auto 6px;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;color:#041b0f}
+  .hero b{font-size:16px}
+  .hero .job{font-size:11px;color:var(--amb)}
+  .hero .desc{font-size:11px;color:#8fd4ab;margin-top:4px}
+  .hero .skl{font-size:10px;color:#6bb389;margin-top:4px}
+  #ver{position:absolute;bottom:8px;right:12px;font-size:11px;color:#4e8a66}
+
+  .hudbtn{position:absolute;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;color:#eafff3;border:2px solid #ffffff44;background:#0e2a1acc;z-index:4;touch-action:none}
+  #bAtk{width:74px;height:74px;right:18px;bottom:88px;font-size:15px;background:#5e1a24cc;border-color:#ff5f6b}
+  .skl-btn{width:56px;height:56px;font-size:12px;flex-direction:column;line-height:1.1}
+  #bS1{right:108px;bottom:30px}
+  #bS2{right:44px;bottom:150px}
+  #bS3{right:128px;bottom:116px}
+  .skl-btn .cd{position:absolute;inset:0;border-radius:50%;background:#000a;display:flex;align-items:center;justify-content:center;font-size:16px}
+  #joy{position:absolute;left:16px;bottom:16px;width:150px;height:150px;border-radius:50%;background:#0e2a1a88;border:2px solid #1d5232;z-index:4;touch-action:none}
+  #joyknob{position:absolute;left:50px;top:50px;width:50px;height:50px;border-radius:50%;background:#3dff8e55;border:2px solid #3dff8e}
+  #hudtop{position:absolute;top:6px;left:8px;font-size:12px;color:#eafff3;background:#07130caa;padding:5px 9px;border-radius:8px;z-index:3;line-height:1.5}
+  #dead{position:absolute;inset:0;background:#300b;background:#300a;display:none;align-items:center;justify-content:center;flex-direction:column;z-index:6;color:#ffb3b8}
+  #dead b{font-size:26px}
+  #end{position:absolute;inset:0;background:#000d;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;z-index:7}
+  #end b{font-size:44px;letter-spacing:4px}
+  #end .stats{font-size:14px;color:#cfe}
+  #end button{background:var(--panel);border:2px solid var(--grn);color:var(--grn);border-radius:12px;padding:13px 26px;font-size:16px;font-weight:700}
+</style>
+</head>
+<body>
+<div id="game">
+  <canvas id="cv"></canvas>
+  <div id="hudtop"></div>
+  <div id="joy"><div id="joyknob"></div></div>
+  <div id="bAtk" class="hudbtn">⚔<br>SERANG</div>
+  <div id="bS1" class="hudbtn skl-btn"></div>
+  <div id="bS2" class="hudbtn skl-btn"></div>
+  <div id="bS3" class="hudbtn skl-btn"></div>
+  <div id="dead"><b>☠ KAMU MATI</b><span id="deadt"></span></div>
+  <div id="end"><b id="endt"></b><div class="stats" id="ends"></div><button id="bAgain">MAIN LAGI</button><button id="bMenu">GANTI JAGOAN</button></div>
+</div>
+
+<div id="menu">
+  <h1>KIRKEY ARENA</h1>
+  <div class="sub">Pertarungan 5 lawan 5 melawan bot · hancurkan markas musuh!</div>
+  <div id="heroes"></div>
+  <div id="ver">v1.0 · offline, tanpa iklan</div>
+</div>
+
+<script src="game-core.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const A=window.ARENA, W=A.WORLD;
+const cv=$('cv'), ctx=cv.getContext('2d');
+let st=null, player=null, input={mx:0,my:0,castSkill:null,attack:false};
+let camX=0, lastTs=0, acc=0, joyId=null;
+
+function resize(){ cv.width=innerWidth; cv.height=innerHeight; }
+addEventListener('resize',resize); resize();
+
+// ---------- menu ----------
+(function buildMenu(){
+  A.ROLES.forEach((r,i)=>{
+    const d=document.createElement('div'); d.className='hero';
+    d.innerHTML='<div class="ava" style="background:'+r.color+'">'+r.name[0]+'</div><b>'+r.name+'</b><div class="job">'+r.job+'</div><div class="desc">'+r.desc+'</div><div class="skl">'+r.skills.map(s=>s.name).join(' · ')+'</div>';
+    d.onclick=()=>startGame(i);
+    $('heroes').appendChild(d);
+  });
+})();
+
+function startGame(roleIdx){
+  st=A.newMatch(roleIdx);
+  player=st.heroes.find(h=>h.isPlayer);
+  $('menu').style.display='none';
+  $('end').style.display='none';
+  const btns=[$('bS1'),$('bS2'),$('bS3')];
+  player.role.skills.forEach((s,i)=>{
+    btns[i].innerHTML=s.name+'<div class="cd" style="display:none"></div>';
+    btns[i].style.borderColor=player.role.color;
+  });
+  lastTs=performance.now();
+  requestAnimationFrame(loop);
+}
+
+// ---------- input ----------
+const joy=$('joy'), knob=$('joyknob');
+function joyPos(e){
+  const r=joy.getBoundingClientRect();
+  let dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2);
+  const d=Math.hypot(dx,dy), max=r.width/2-25;
+  if(d>max){ dx=dx/d*max; dy=dy/d*max; }
+  knob.style.left=(50+dx)+'px'; knob.style.top=(50+dy)+'px';
+  const dead=8;
+  if(Math.hypot(dx,dy)<dead){ input.mx=0; input.my=0; }
+  else { input.mx=dx/max; input.my=dy/max; }
+}
+joy.addEventListener('pointerdown',e=>{ joyId=e.pointerId; joy.setPointerCapture(joyId); joyPos(e); e.preventDefault(); });
+joy.addEventListener('pointermove',e=>{ if(e.pointerId===joyId) joyPos(e); });
+function joyEnd(e){ if(e.pointerId===joyId){ joyId=null; input.mx=0; input.my=0; knob.style.left='50px'; knob.style.top='50px'; } }
+joy.addEventListener('pointerup',joyEnd); joy.addEventListener('pointercancel',joyEnd);
+
+function bindBtn(el,fn){
+  el.addEventListener('pointerdown',e=>{ e.preventDefault(); fn(); });
+}
+bindBtn($('bAtk'),()=>{ input.attack=true; });
+bindBtn($('bS1'),()=>{ input.castSkill=0; });
+bindBtn($('bS2'),()=>{ input.castSkill=1; });
+bindBtn($('bS3'),()=>{ input.castSkill=2; });
+$('bAgain').onclick=()=>startGame(player.roleIdx);
+$('bMenu').onclick=()=>{ $('end').style.display='none'; $('menu').style.display='flex'; st=null; };
+
+// ---------- render ----------
+function loop(ts){
+  if(!st) return;
+  const dt=(ts-lastTs)/1000; lastTs=ts;
+  acc+=dt;
+  const stepDt=1/30;
+  let n=0;
+  while(acc>=stepDt && n<4){ A.step(st,stepDt,input); acc-=stepDt; n++; }
+  if(acc>stepDt*4) acc=0;
+  draw();
+  if(st.over && $('end').style.display!=='flex'){
+    setTimeout(showEnd,600);
+  }
+  requestAnimationFrame(loop);
+}
+
+function showEnd(){
+  const win=st.winner===0;
+  $('endt').textContent=win?'MENANG!':'KALAH';
+  $('endt').style.color=win?'#3dff8e':'#ff5f6b';
+  $('ends').textContent='K/D: '+player.kills+'/'+player.deaths+' · Level '+player.lvl+' · Gold '+Math.round(player.gold)+' · '+Math.floor(st.t/60)+' mnt '+Math.floor(st.t%60)+' dtk';
+  $('end').style.display='flex';
+}
+
+function draw(){
+  const cw=cv.width, ch=cv.height;
+  const sc=ch/W.h;
+  camX=Math.max(0,Math.min(W.w-cw/sc, player.x-(cw/sc)/2));
+  ctx.fillStyle='#0a1f12'; ctx.fillRect(0,0,cw,ch);
+  ctx.save();
+  ctx.scale(sc,sc); ctx.translate(-camX,0);
+
+  // lane
+  ctx.fillStyle='#123a22';
+  ctx.fillRect(0,W.laneTop,W.w,W.laneBot-W.laneTop);
+  ctx.fillStyle='#0d2b18';
+  ctx.fillRect(0,W.laneTop+18,W.w,8);
+  ctx.fillRect(0,W.laneBot-26,W.w,8);
+  // garis tengah
+  ctx.strokeStyle='#2a5a3a'; ctx.lineWidth=3; ctx.setLineDash([14,14]);
+  ctx.beginPath(); ctx.moveTo(W.w/2,60); ctx.lineTo(W.w/2,W.h-60); ctx.stroke();
+  ctx.setLineDash([]);
+  // zona markas
+  ctx.fillStyle='#4db2ff18'; ctx.fillRect(0,0,300,W.h);
+  ctx.fillStyle='#ff5f6b18'; ctx.fillRect(W.w-300,0,300,W.h);
+
+  // struktur
+  for(const s of st.structs){
+    if(s.hp<=0) continue;
+    const col=s.side===0?'#4db2ff':'#ff5f6b';
+    if(s.kind==='tower'){
+      ctx.fillStyle='#222'; ctx.fillRect(s.x-26,s.y-52,52,104);
+      ctx.fillStyle=col; ctx.fillRect(s.x-20,s.y-46,40,92);
+      ctx.fillStyle='#fff'; ctx.fillRect(s.x-8,s.y-14,16,28);
+    } else {
+      ctx.fillStyle=col;
+      ctx.beginPath();
+      ctx.moveTo(s.x,s.y-70); ctx.lineTo(s.x+55,s.y); ctx.lineTo(s.x,s.y+70); ctx.lineTo(s.x-55,s.y);
+      ctx.closePath(); ctx.fill();
+      ctx.fillStyle='#fff8'; ctx.beginPath();
+      ctx.moveTo(s.x,s.y-34); ctx.lineTo(s.x+27,s.y); ctx.lineTo(s.x,s.y+34); ctx.lineTo(s.x-27,s.y);
+      ctx.closePath(); ctx.fill();
+    }
+    hpbar(s.x-30,s.y-(s.kind==='tower'?64:84),60,s.hp/s.maxhp,col);
+  }
+
+  // minion
+  for(const m of st.minions){
+    ctx.fillStyle=m.side===0?'#4db2ff':'#ff5f6b';
+    ctx.beginPath(); ctx.arc(m.x,m.y,10,0,Math.PI*2); ctx.fill();
+    ctx.fillStyle='#041b0f';
+    ctx.beginPath(); ctx.arc(m.x,m.y,4,0,Math.PI*2); ctx.fill();
+  }
+
+  // hero
+  for(const h of st.heroes){
+    if(h.dead) continue;
+    const col=h.side===0?'#4db2ff':'#ff5f6b';
+    ctx.fillStyle=h.role.color;
+    ctx.beginPath(); ctx.arc(h.x,h.y,17,0,Math.PI*2); ctx.fill();
+    ctx.strokeStyle=h.isPlayer?'#ffffff':col; ctx.lineWidth=h.isPlayer?4:3; ctx.stroke();
+    ctx.fillStyle='#041b0f'; ctx.font='bold 15px system-ui'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.fillText(h.role.name[0],h.x,h.y+1);
+    if(h.shield>0){ ctx.strokeStyle='#9bd7ff'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(h.x,h.y,23,0,Math.PI*2); ctx.stroke(); }
+    hpbar(h.x-22,h.y-34,44,h.hp/h.maxhp,col);
+    ctx.fillStyle='#eafff3'; ctx.font='10px system-ui';
+    ctx.fillText(h.lvl,h.x+26,h.y-24);
+  }
+
+  // fx
+  for(const f of st.fx){
+    ctx.strokeStyle=f.color; ctx.globalAlpha=Math.max(0,f.t/0.35); ctx.lineWidth=4;
+    ctx.beginPath(); ctx.arc(f.x,f.y,f.r,0,Math.PI*2); ctx.stroke();
+    ctx.globalAlpha=1;
+  }
+  ctx.restore();
+
+  // minimap
+  const mw=220,mh=66,mx=cw-mw-10,my=8;
+  ctx.fillStyle='#07130ccc'; ctx.fillRect(mx,my,mw,mh);
+  ctx.strokeStyle='#1d5232'; ctx.strokeRect(mx,my,mw,mh);
+  const ms=mw/W.w;
+  for(const s of st.structs){
+    if(s.hp<=0) continue;
+    ctx.fillStyle=s.side===0?'#4db2ff':'#ff5f6b';
+    ctx.fillRect(mx+s.x*ms-2,my+(s.y)*ms*0.6+10,4,s.kind==='nexus'?8:5);
+  }
+  for(const m of st.minions){
+    ctx.fillStyle=m.side===0?'#4db2ff88':'#ff5f6b88';
+    ctx.fillRect(mx+m.x*ms-1,my+m.y*ms*0.6+10,2,2);
+  }
+  for(const h of st.heroes){
+    if(h.dead) continue;
+    ctx.fillStyle=h.isPlayer?'#ffffff':(h.side===0?'#4db2ff':'#ff5f6b');
+    ctx.beginPath(); ctx.arc(mx+h.x*ms,my+h.y*ms*0.6+13,h.isPlayer?3:2.2,0,Math.PI*2); ctx.fill();
+  }
+  // viewport
+  ctx.strokeStyle='#ffffff55';
+  ctx.strokeRect(mx+camX*ms,my+10,(cw/(ch/W.h))*ms,mh-16);
+
+  hud();
+}
+
+function hpbar(x,y,w,pct,col){
+  ctx.fillStyle='#000a'; ctx.fillRect(x,y,w,6);
+  ctx.fillStyle=col; ctx.fillRect(x+1,y+1,(w-2)*Math.max(0,pct),4);
+}
+
+function hud(){
+  const mm=Math.floor(st.t/60), ss=Math.floor(st.t%60);
+  $('hudtop').innerHTML='⏱ '+mm+':'+(ss<10?'0':'')+ss+
+    ' · Lv '+player.lvl+' · 💰 '+Math.round(player.gold)+
+    '<br>⚔ '+player.kills+' ☠ '+player.deaths;
+  const btns=[$('bS1'),$('bS2'),$('bS3')];
+  for(let i=0;i<3;i++){
+    const cd=btns[i].querySelector('.cd');
+    const v=Math.max(0,player.cds[i]);
+    if(v>0.05){ cd.style.display='flex'; cd.textContent=Math.ceil(v); }
+    else cd.style.display='none';
+  }
+  if(player.dead){
+    $('dead').style.display='flex';
+    $('deadt').textContent='bangkit dalam '+Math.ceil(player.respawnT)+' detik…';
+  } else $('dead').style.display='none';
+}
+
+// ---------- selftest / demo ----------
+window.__demo=function(roleIdx){
+  startGame(roleIdx===undefined?2:roleIdx);
+  // maju cepat 75 detik sim supaya perang terlihat
+  for(let i=0;i<30*75;i++) A.step(st,1/30,null);
+  draw();
+  const p=player;
+  return 't='+st.t.toFixed(0)+' hp='+Math.round(p.hp)+' lvl='+p.lvl+' gold='+Math.round(p.gold)+' minions='+st.minions.length+' fx='+st.fx.length+' over='+st.over;
+};
+window.__selftest=function(){
+  try{
+    const out=[];
+    const s2=A.newMatch(0);
+    for(let i=0;i<30*30;i++) A.step(s2,1/30,null);
+    out.push('sim30s-ok');
+    out.push('heroes-'+s2.heroes.filter(h=>!h.dead).length);
+    out.push('minions-'+s2.minions.length);
+    out.push('finite-'+s2.heroes.every(h=>isFinite(h.x)&&isFinite(h.hp)));
+    return out.join(' ');
+  }catch(e){ return 'ERR:'+e.message; }
+};
+</script>
+</body>
+</html>
