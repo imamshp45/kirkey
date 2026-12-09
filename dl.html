@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>KIRKEY DL v1.7</title>
+<title>KIRKEY DL v1.8</title>
 <style>
   :root{ --bg:#02110b; --panel:#071f14; --line:#0f3a24; --grn:#3dff8e; --amb:#ffc857; --txt:#d8ffe9; --dim:#6fae8c; }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -39,12 +39,12 @@
   <header>
     <h1>KIRKEY DL</h1>
     <div style="display:flex;align-items:center;gap:8px">
-      <span class="ver" style="font-size:12px;color:var(--grn)">v1.7 · unduh apa saja</span>
+      <span class="ver" style="font-size:12px;color:var(--grn)">v1.8 · unduh apa saja</span>
       <button id="reload" title="Muat ulang" style="padding:6px 10px;font-size:13px">&#x21bb; Muat ulang</button>
     </div>
   </header>
   <div class="box">
-    <input id="u" type="text" placeholder="Tempel link di sini (mp3, mp4, jpg, pdf, YouTube, TikTok…)" autocomplete="off">
+    <input id="u" type="text" placeholder="Tempel link (YouTube, TikTok, StarMaker, mp3, mp4, pdf…)" autocomplete="off">
   </div>
   <div class="box">
     <button id="paste">📋 Tempel</button>
@@ -60,9 +60,9 @@
   <div id="opts"></div>
   <div id="dls"></div>
   <div class="note">
-    Bisa: link file langsung (mp3, mp4, jpg, png, pdf, zip, apk, dll), video YouTube, video & musik TikTok. Audio YouTube: pilih MP3 192kbps (unduh paralel + konversi cepat langsung di HP-mu) atau M4A (diputar semua HP). TikTok: MP3 & MP4 tanpa watermark.<br>
+    Bisa: link file langsung (mp3, mp4, jpg, png, pdf, zip, apk, dll), video YouTube, video & musik TikTok, dan rekaman <b>StarMaker</b>. Audio YouTube: pilih MP3 192kbps (unduh paralel + konversi cepat langsung di HP-mu) atau M4A (diputar semua HP). TikTok: MP3 & MP4 tanpa watermark.<br>
     <span class="share-hint">Trik: dari aplikasi YouTube/TikTok pilih Bagikan → Kirkey DL, link langsung terisi.</span><br>
-    File tersimpan di folder <b>Download/KirkeyDL</b>.<br>Baru di v1.7: audio dicek dulu — kalau hasilnya hening/tidak kebaca, aplikasi memberi tahu, bukan menyimpan file bisu.<br><span id="appver" style="color:var(--dim)">Aplikasi: …</span>
+    File tersimpan di folder <b>Download/KirkeyDL</b>.<br>Baru di v1.8: rekaman StarMaker bisa diunduh. Kalau rekamannya cuma suara, pilih <b>Video MP4 (cover + suara, 9:16)</b> — hasilnya video tegak siap diunggah ke Instagram Reels. Di v1.7: audio dicek dulu — kalau hasilnya hening/tidak terbaca, aplikasi memberi tahu, bukan menyimpan file bisu.<br><span id="appver" style="color:var(--dim)">Aplikasi: …</span>
   </div>
 </div>
 <script>
@@ -74,7 +74,8 @@ window.__cb=(name,arg)=>{
   else if(name==='onShared'){ $('u').value=a; go(); }
   else if(name==='onDlStart')setStatus('Mengunduh '+a+'…');
   else if(name==='onDlProgress')onProg(a);
-  else if(name==='onConvStart')setStatus('Mengonversi ke MP3 di HP…');
+  else if(name==='onConvStart'){curMode='mp3';setStatus('Mengonversi ke MP3 di HP…')}
+  else if(name==='onMp4Start'){curMode='mp4';setStatus('Menyiapkan video MP4 (siap Reels)…')}
   else if(name==='onConvProgress')onConv(a);
   else if(name==='onDlDone')onDone(a);
   else if(name==='onDlError')onErr(a);
@@ -104,10 +105,12 @@ function onResolved(a){
   });
   if(a.autodl && a.options && a.options.length===1) startDl(a.options[0]);
 }
+let curMode='';
 function startDl(o){
   cur=addDl(o.filename);
+  curMode=o.mp4build?'mp4':(o.mp3?'mp3':'');
   setStatus('Mengunduh…');
-  KirkeyDL.start('download',JSON.stringify({url:o.url,filename:o.filename,ua:o.ua||'',mp3:!!o.mp3}));
+  KirkeyDL.start('download',JSON.stringify({url:o.url,filename:o.filename,ua:o.ua||'',mp3:!!o.mp3,mp4build:!!o.mp4build,cover:o.cover||''}));
 }
 function addDl(name){
   const d=document.createElement('div'); d.className='dl';
@@ -124,7 +127,8 @@ function onProg(a){
 function onConv(a){
   if(!cur)return;
   const bar=cur.querySelector('.bar>i'), st=cur.querySelector('.st');
-  bar.style.width=a.pct+'%'; st.textContent='Mengonversi ke MP3… '+a.pct+'%';
+  bar.style.width=a.pct+'%';
+  st.textContent=(curMode==='mp4'?'Membuat video MP4… ':'Mengonversi ke MP3… ')+a.pct+'%';
 }
 function onDone(a){
   if(!cur)return;
