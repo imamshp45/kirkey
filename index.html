@@ -30,7 +30,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
-<title>KIRKEY v5.6</title>
+<title>KIRKEY v5.7</title>
 <style>
   :root{
     --bg:#020b14;
@@ -182,7 +182,7 @@
 <body>
 <header>
   <div class="brand">K.I.R.K.E.Y</div>
-  <div class="sys" id="sysline">SISTEM <b>ONLINE</b> <b id="ver">V3.5</b><br><button id="voiceBtn" type="button" style="background:none;border:1px solid var(--line);color:var(--grn);font:inherit;font-size:10px;padding:2px 6px;margin-top:2px;cursor:pointer">GANTI SUARA</button><br><a href="dl.html" style="display:inline-block;margin-top:3px;font-size:10px;color:var(--amb,#ffc857);text-decoration:none;border:1px solid var(--line);padding:2px 6px">&#11015; KIRKEY DL (unduh link apa saja)</a></div>
+  <div class="sys" id="sysline">SISTEM <b>ONLINE</b> <b id="ver">V3.5</b><br><button id="voiceBtn" type="button" style="background:none;border:1px solid var(--line);color:var(--grn);font:inherit;font-size:10px;padding:2px 6px;margin-top:2px;cursor:pointer">GANTI SUARA</button><br><a href="dl.html" style="display:inline-block;margin-top:3px;font-size:10px;color:var(--amb,#ffc857);text-decoration:none;border:1px solid var(--line);padding:2px 6px">&#11015; KIRKEY DL (unduh link apa saja)</a><br><button id="alwaysBtn" type="button" style="background:none;border:1px solid var(--line);color:var(--grn-dim);font:inherit;font-size:10px;padding:2px 6px;margin-top:3px;cursor:pointer">&#128225; ON TERUS: MATI</button></div>
 </header>
 <main>
   <div class="side" id="sideL">
@@ -252,7 +252,7 @@
 
 <script>
 "use strict";
-const VERSION = "5.6";
+const VERSION = "5.7";
 const $ = s => document.querySelector(s);
 const logEl = $("#log"), statusEl = $("#status"), reactor = $("#reactor"), wave = $("#wave");
 const IDLE = "TEKAN LINGKARAN UNTUK BICARA";
@@ -427,7 +427,7 @@ const NATIVE=(typeof window.JarvisNative!=="undefined");
    bukan trik web yang dibatasi Chrome. */
 window.__jarvisNative={
   onAlts:function(a){ try{ if(a&&a.length>1) addChips(a); }catch(e){} },
-  onResult:function(t){ try{ window.__tHeard=performance.now(); addLog("me",t); handle(t); }catch(e){} },
+  onResult:function(t){ try{ window.__tHeard=performance.now(); wakeRoute(t); }catch(e){} },
   onYoutube:function(j){ try{
     const r=JSON.parse(j||"{}");
     privacyNote(r.src);
@@ -445,11 +445,12 @@ window.__jarvisNative={
   onReady:function(){ try{ setStatus("MENDENGARKAN… SILAKAN BICARA"); }catch(e){} },
   onError:function(c){ listening=false; reactor.classList.remove("listening"); wave.classList.remove("on");
     if(String(c)==="9"){ setStatus("MIKROFON DITOLAK - IZINKAN DI PENGATURAN"); addLog("sysline","Izin mikrofon ditolak. Buka Pengaturan > Aplikasi > Kirkey > Izin > Mikrofon, lalu coba lagi."); }
-    else if(String(c)==="7") setStatus("TIDAK TERDENGAR - COBA LAGI");
-    else setStatus("MIC ERROR "+c); },
-  onEnd:function(){ listening=false; reactor.classList.remove("listening"); wave.classList.remove("on"); if(!reactor.classList.contains("speaking")&&statusEl.textContent.indexOf("MIKIR")<0) setStatus(IDLE); },
+    else if(String(c)==="7"&&!alwaysOn) setStatus("TIDAK TERDENGAR - COBA LAGI");
+    else if(!alwaysOn) setStatus("MIC ERROR "+c);
+    try{ alwaysRelisten(String(c)); }catch(e){} },
+  onEnd:function(){ listening=false; reactor.classList.remove("listening"); wave.classList.remove("on"); if(alwaysOn){ try{ alwaysRelisten("0"); }catch(e){} } else if(!reactor.classList.contains("speaking")&&statusEl.textContent.indexOf("MIKIR")<0) setStatus(IDLE); },
   onSpeakStart:function(){ reactor.classList.add("speaking"); setStatus("KIRKEY BICARA…"); },
-  onSpeakDone:function(){ reactor.classList.remove("speaking"); setStatus(IDLE); }
+  onSpeakDone:function(){ reactor.classList.remove("speaking"); if(alwaysOn){ try{ alwaysRelisten("speak"); }catch(e){} } else setStatus(IDLE); }
 };
 const APPS={
   youtube:{w:"https://www.youtube.com",pkg:"com.google.android.youtube",launch:true},
@@ -1064,7 +1065,7 @@ function currentVoice(){
 }
 function speak(text){
   const clean=String(text).replace(/https?:\/\/\S+/g,"").replace(/[*_#`]/g,"");
-  if(NATIVE){ try{ JarvisNative.speak(clean); }catch(e){} return; }
+  if(NATIVE){ try{ if(alwaysOn) JarvisNative.stopListening(); }catch(e){} try{ JarvisNative.speak(clean); }catch(e){} return; }
   if(!("speechSynthesis" in window)) return;
   speechSynthesis.cancel();
   const u=new SpeechSynthesisUtterance(clean);
@@ -1086,6 +1087,99 @@ function cycleVoice(){
   speak("Selamat datang, Tuan Imam. Ini suara saya.");
 }
 
+/* ---------- mode ON TERUS: kata pemicu "Kirkey" (v5.7) ---------- */
+let alwaysOn=false, asleep=false, pendingCmdUntil=0, relistenTimer=null;
+const WAKE_WORDS=["kirkey","kirki","kirky","kirke","kirk"];
+const WAKE_PRE=["hei","hai","halo","hey","he","ok","oke","eh","yo","tolong","coba"];
+function normWake(t){ return String(t||"").toLowerCase().replace(/[^a-z0-9\s]/g," ").replace(/\s+/g," ").trim(); }
+function stripWake(t){
+  const w=normWake(t).split(" ").filter(Boolean);
+  while(w.length&&WAKE_PRE.indexOf(w[0])>=0) w.shift();
+  if(w.length&&WAKE_WORDS.indexOf(w[0])>=0){ w.shift(); return {woke:true,cmd:w.join(" ")}; }
+  return {woke:false,cmd:""};
+}
+function wakeRoute(t){
+  if(!alwaysOn){ addLog("me",t); handle(t); return; }
+  const r=stripWake(t);
+  if(asleep){
+    if(r.woke&&/^(turn on|nyala|bangun|on)$/.test(r.cmd)){
+      asleep=false; setAlwaysUi(); addLog("me",t);
+      const s2="Kirkey bangun, Tuan. Silakan perintah."; addLog("jv",s2); speak(s2);
+    }
+    return;
+  }
+  if(r.woke){
+    if(!r.cmd){ pendingCmdUntil=Date.now()+8000; const s2="Ya, Tuan?"; addLog("jv",s2); speak(s2); return; }
+    if(/^(turn off|mati|tidur|off|stop|diam)$/.test(r.cmd)){
+      asleep=true; pendingCmdUntil=0; setAlwaysUi(); addLog("me","Kirkey "+r.cmd);
+      const s2="Baik, Tuan. Kirkey tidur dulu. Bilang Kirkey turn on untuk membangunkan."; addLog("jv",s2); speak(s2);
+      return;
+    }
+    pendingCmdUntil=0; addLog("me",r.cmd); handle(r.cmd); return;
+  }
+  if(Date.now()<pendingCmdUntil){ pendingCmdUntil=0; addLog("me",t); handle(t); return; }
+  setStatus("SIAGA - ucapkan \"Kirkey\" lalu perintah");
+}
+function alwaysRelisten(why){
+  if(!alwaysOn) return;
+  if(reactor.classList.contains("speaking")) return;
+  clearTimeout(relistenTimer);
+  if(why==="9"){ alwaysFail(); return; }
+  let d=350;
+  if(why==="1"||why==="2") d=3000;
+  else if(why==="8") d=1500;
+  else if(why==="speak") d=500;
+  relistenTimer=setTimeout(()=>{
+    if(!alwaysOn||listening||reactor.classList.contains("speaking")) return;
+    try{ JarvisNative.startListening(); listening=true; reactor.classList.add("listening"); wave.classList.add("on");
+      setStatus(asleep?"TIDUR - bilang \"Kirkey turn on\"":"SIAGA - ucapkan \"Kirkey\" lalu perintah"); }catch(e){}
+  },d);
+}
+function alwaysFail(){
+  if(!alwaysOn) return;
+  alwaysOn=false; asleep=false; pendingCmdUntil=0; clearTimeout(relistenTimer);
+  try{ localStorage.setItem("kirkey_always","0"); }catch(e){}
+  try{ JarvisNative.setAlwaysListening(false); }catch(e){}
+  setAlwaysUi();
+}
+function setAlwaysUi(){
+  const b=document.getElementById("alwaysBtn"); if(!b) return;
+  b.textContent=alwaysOn?(asleep?"\u{1F4A4} TIDUR":"\u{1F4E1} ON TERUS: AKTIF"):"\u{1F4E1} ON TERUS: MATI";
+  b.style.color=alwaysOn?(asleep?"var(--amber)":"var(--grn-bright)"):"var(--grn-dim)";
+  b.style.borderColor=alwaysOn?"var(--grn)":"var(--line)";
+}
+function toggleAlways(){
+  if(!NATIVE){ addLog("sysline","Mode ON TERUS hanya jalan di aplikasi Kirkey (APK) di HP Tuan, bukan di browser."); return; }
+  if(typeof JarvisNative.setAlwaysListening!=="function"){
+    addLog("sysline","Aplikasi Kirkey di HP ini versi lama: mode ON TERUS butuh APK V5.7. Pasang: https://imamshp45.github.io/kirkey/jarvis-v57.apk");
+    addLink("⬇ Pasang Kirkey V5.7 (mode ON TERUS)","https://imamshp45.github.io/kirkey/jarvis-v57.apk");
+    return;
+  }
+  if(alwaysOn){ alwaysOffUI(); return; }
+  try{
+    if(typeof JarvisNative.recognitionAvailable==="function"&&!JarvisNative.recognitionAvailable()){
+      addLog("sysline","HP ini melaporkan layanan pengenal suara tidak tersedia, jadi mode ON TERUS mungkin tidak jalan."); return;
+    }
+    const r=JarvisNative.setAlwaysListening(true);
+    if(String(r).indexOf("err")===0){ addLog("sysline","Gagal menyalakan mode ON TERUS: "+r); return; }
+  }catch(e){}
+  alwaysOn=true; asleep=false;
+  try{ localStorage.setItem("kirkey_always","1"); }catch(e){}
+  setAlwaysUi();
+  addLog("sysline","Mode ON TERUS aktif. Ucapkan \"Kirkey\" lalu perintah. \"Kirkey turn off\" = tidur, \"Kirkey turn on\" = bangun. Ada notifikasi siaga di bar atas; tombol MATIKAN di notifikasi mematikan mode ini.");
+  try{ if(window.__permPanel&&window.__permPanel()) addLog("sysline","Supaya XOS tidak mematikan Kirkey di latar belakang, ketuk PERBAIKI di panel kuning (terutama penghemat baterai)."); }catch(e){}
+  const s2="Mode siaga aktif, Tuan. Panggil saya Kirkey, lalu sampaikan perintah."; addLog("jv",s2); speak(s2);
+}
+function alwaysOffUI(){
+  alwaysOn=false; asleep=false; pendingCmdUntil=0; clearTimeout(relistenTimer);
+  try{ JarvisNative.setAlwaysListening(false); }catch(e){}
+  try{ JarvisNative.stopListening(); }catch(e){}
+  listening=false; reactor.classList.remove("listening"); wave.classList.remove("on");
+  try{ localStorage.setItem("kirkey_always","0"); }catch(e){}
+  setAlwaysUi(); setStatus(IDLE);
+  addLog("sysline","Mode ON TERUS dimatikan.");
+}
+
 /* ---------- suara masuk ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null, listening=false;
@@ -1102,6 +1196,7 @@ if(SR){
 }
 function toggleListen(){
   if(NATIVE){
+    if(alwaysOn){ setStatus(asleep?"TIDUR - bilang \"Kirkey turn on\"":"SIAGA - ucapkan \"Kirkey\" lalu perintah"); return; }
     if(listening){ try{ JarvisNative.stopListening(); }catch(e){} return; }
     try{ JarvisNative.startListening(); listening=true; reactor.classList.add("listening"); wave.classList.add("on"); setStatus("MENDENGARKAN… SILAKAN BICARA"); }catch(e){}
     return;
@@ -1183,6 +1278,9 @@ function sendText(){ const inp=$("#txt"); const v=inp.value.trim(); if(!v) retur
 $("#send").addEventListener("click",()=>{ askNotif(); sendText(); });
 $("#txt").addEventListener("keydown",e=>{ if(e.key==="Enter") sendText(); });
 $("#voiceBtn").addEventListener("click",()=>{ if(NATIVE){ addLog("sysline","Di aplikasi Kirkey, suara mengikuti suara sistem HP."); return; } cycleVoice(); });
+const alwaysBtnEl=document.getElementById("alwaysBtn"); if(alwaysBtnEl) alwaysBtnEl.addEventListener("click",toggleAlways);
+setAlwaysUi();
+if(NATIVE){ try{ if(localStorage.getItem("kirkey_always")==="1"&&typeof JarvisNative.setAlwaysListening==="function") setTimeout(()=>{ if(!alwaysOn){ toggleAlways(); addLog("sysline","Mode ON TERUS dilanjutkan otomatis dari sesi sebelumnya."); } },1800); }catch(e){} }
 window.addEventListener("load",()=>{
   $("#ver").textContent="V"+VERSION;
   addLog("sysline","SISTEM KIRKEY V"+VERSION+" - OTAK AI AKTIF - PERINTAH LANGSUNG AKTIF");
@@ -1295,8 +1393,8 @@ try{
       },1200);
     } else if(typeof JarvisNative.setReminder!=="function"){
       setTimeout(()=>{
-        addLog("sysline","Aplikasi Kirkey di HP ini versi lama: alarm asli belum ada. Pasang APK terbaru: https://imamshp45.github.io/kirkey/jarvis-v56.apk");
-        addLink("⬇ Pasang Kirkey V5.6 (alarm asli)","https://imamshp45.github.io/kirkey/jarvis-v56.apk");
+        addLog("sysline","Aplikasi Kirkey di HP ini versi lama: alarm asli belum ada. Pasang APK terbaru: https://imamshp45.github.io/kirkey/jarvis-v57.apk");
+        addLink("⬇ Pasang Kirkey V5.7 (Kirkey on terus)","https://imamshp45.github.io/kirkey/jarvis-v57.apk");
       },1200);
     }
   }
