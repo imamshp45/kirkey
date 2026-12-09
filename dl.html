@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>KIRKEY DL v2.0</title>
+<title>KIRKEY DL v2.2</title>
 <style>
   :root{ --bg:#02110b; --panel:#071f14; --line:#0f3a24; --grn:#3dff8e; --amb:#ffc857; --txt:#d8ffe9; --dim:#6fae8c; }
   *{box-sizing:border-box;margin:0;padding:0}
@@ -39,7 +39,7 @@
   <header>
     <h1>KIRKEY DL</h1>
     <div style="display:flex;align-items:center;gap:8px">
-      <span class="ver" style="font-size:12px;color:var(--grn)">v2.0 · unduh apa saja</span>
+      <span class="ver" style="font-size:12px;color:var(--grn)">v2.2 · unduh apa saja</span>
       <button id="reload" title="Muat ulang" style="padding:6px 10px;font-size:13px">&#x21bb; Muat ulang</button>
     </div>
   </header>
@@ -62,7 +62,7 @@
   <div class="note">
     Bisa: link file langsung (mp3, mp4, jpg, png, pdf, zip, apk, dll), video YouTube, video & musik TikTok, dan rekaman <b>StarMaker</b>. Audio YouTube: pilih MP3 192kbps (unduh paralel + konversi cepat langsung di HP-mu) atau M4A (diputar semua HP). TikTok: MP3 & MP4 tanpa watermark.<br>
     <span class="share-hint">Trik: dari aplikasi YouTube/TikTok pilih Bagikan → Kirkey DL, link langsung terisi.</span><br>
-    MP3 dan berkas lain masuk ke <b>Download/KirkeyDL</b>; video MP4 masuk ke <b>Movies/KirkeyDL</b> supaya muncul di galeri.<br>Baru di v2.0: rekaman StarMaker bisa dibuatkan <b>MP4 dengan lirik berjalan</b> (timing mengikuti lagu aslinya). Baru di v1.8: rekaman StarMaker bisa diunduh. Kalau rekamannya cuma suara, pilih <b>Video MP4 (cover + suara, 9:16)</b> — hasilnya video tegak siap diunggah ke Instagram Reels. Di v1.7: audio dicek dulu — kalau hasilnya hening/tidak terbaca, aplikasi memberi tahu, bukan menyimpan file bisu.<br><span id="appver" style="color:var(--dim)">Aplikasi: …</span>
+    MP3 dan berkas lain masuk ke <b>Download/KirkeyDL</b>; video MP4 masuk ke <b>Movies/KirkeyDL</b> supaya muncul di galeri.<br>Baru di v2.2: opsi <b>MP4 dengan lirik berjalan</b> untuk rekaman StarMaker: baris lirik berganti mengikuti lagu dan hurufnya menyala maju seperti karaoke. Cover video memakai cover lagu yang bersih (bukan tangkapan layar aplikasi). Baru di v1.8: rekaman StarMaker bisa diunduh. Kalau rekamannya cuma suara, pilih <b>Video MP4 (cover + suara, 9:16)</b> — hasilnya video tegak siap diunggah ke Instagram Reels. Di v1.7: audio dicek dulu — kalau hasilnya hening/tidak terbaca, aplikasi memberi tahu, bukan menyimpan file bisu.<br><span id="appver" style="color:var(--dim)">Aplikasi: …</span>
   </div>
 </div>
 <script>
@@ -110,7 +110,7 @@ function startDl(o){
   cur=addDl(o.filename);
   curMode=o.mp4build?'mp4':(o.mp3?'mp3':'');
   setStatus('Mengunduh…');
-  KirkeyDL.start('download',JSON.stringify({url:o.url,filename:o.filename,ua:o.ua||'',mp3:!!o.mp3,mp4build:!!o.mp4build,cover:o.cover||''}));
+  KirkeyDL.start('download',JSON.stringify({url:o.url,filename:o.filename,ua:o.ua||'',mp3:!!o.mp3,mp4build:!!o.mp4build,cover:o.cover||'',lyrics:!!o.lyrics,ltitle:o.ltitle||'',lartist:o.lartist||'',ldur:o.ldur||0,lstart:o.lstart||0}));
 }
 function addDl(name){
   const d=document.createElement('div'); d.className='dl';
